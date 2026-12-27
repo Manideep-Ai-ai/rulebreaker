@@ -1,10 +1,34 @@
 # RuleBreaker
 
-Code: https://github.com/Manideep-Ai-ai/rulebreaker · No live link: run it on your own computer with the steps below.
+<p align="center">
+  <a href="docs/media/rulebreaker-commercial.mp4">
+    <img src="docs/media/rulebreaker-commercial.gif" width="720" alt="RuleBreaker in 10 seconds: a ₹19,000 pricing gap is found in a real run, the missing rule is named, and the fix blocks it to ₹0 lost.">
+  </a>
+  <br>
+  <sub>10.7 s film made from a real run. Click for the full-quality MP4 with sound.</sub>
+</p>
 
 **RuleBreaker finds the gaps in a company's pricing rules before a customer does.**
 
-You give it a pricing rulebook: the sample shop, your own text, or a .txt, .md or .pdf file. An AI agent plays a clever customer who never breaks a rule. It looks for a gap the rulebook doesn't cover. Python works out the bill for every try and decides whether the shop lost money. When a gap is found, the page shows the money lost, explains the gap in plain English and suggests one new rule. Python then replays the attack under that rule to prove the gap is closed.
+Code: https://github.com/Manideep-Ai-ai/rulebreaker · No live link: run it on your own computer with the steps below.
+
+## What it is
+
+Every shop has pricing rules: a bulk discount above a certain order, free transport, returns within 30 days. Each rule makes sense alone. Together they can leak money. A customer who follows every rule can still combine them in an order nobody planned for, and walk away with benefits they never earned.
+
+RuleBreaker tests a rulebook the way that customer would, before a real one does:
+
+1. **Read.** You give it a pricing rulebook: the sample shop, your own text, or a .txt, .md or .pdf file. Gemini reads it into rules the simulator understands: percent discounts, rupee-value extras, minimum orders, the shop's cost share and return days. Anything else is listed as "Not tested", never guessed.
+2. **Attack.** An AI agent plays a clever customer who never breaks a rule. It plans up to 15 tries, each one learning a short lesson from the last bill.
+3. **Check.** Python, not the AI, works out the exact bill for every try and decides whether the shop lost money compared with a fair profit.
+4. **Explain.** When a gap is found, the page shows the money lost, the path that caused it, and the missing rule in plain English.
+5. **Prove the fix.** It suggests one new rule. Python replays the attack under that rule and accepts it only if the gap is closed and honest orders keep exactly the same profit.
+
+**A real example** (run `408adf46f1e7`, the sample shop): order ₹6,00,000, claim the 8% bulk discount and free transport, then return ₹5,50,000. The discount and free transport were earned on the big order but kept after the return. The shop lost **₹19,000**. Missing rule: recalculate benefits after a return. With that rule, the same attack loses ₹0.
+
+**Who it is for:** anyone who writes pricing or offer rules (shop owners, finance and pricing teams, product managers) and wants to know where their rules leak money before customers find it.
+
+**What it does not claim:** random guessing finds gaps in this small rulebook almost as often (see [Limits, honestly](#limits-honestly)). The value is the plain-English explanation and a fix that Python proves. The page always shows the random result beside the AI's.
 
 It never visits a real shop or website. Everything happens inside this project's own Python code.
 
@@ -102,6 +126,8 @@ A step-by-step guide for a first look is in [RUN_GUIDE.md](RUN_GUIDE.md). In sho
 | `Dockerfile` | Builds the page, then a small Python image that serves it on port 8000 as a non-root user. |
 | `docker-compose.yml` | The one-command launch. Reads `.env` if it exists; with `SAVE_RUNS=1` in it, new runs are kept in `runs/`. |
 | `.env.example` | A blank copy of the settings file. Copy it to `.env` and add a key. |
+| `video/` | The 10.7 s film at the top of this page, made in Remotion from the real run's numbers. Its own [README](video/README.md) says how to render it. |
+| `docs/media/` | The rendered film (MP4) and its GIF preview. |
 | `RUN_GUIDE.md` | The short guide for a reviewer: install, add a key, what to look at, fixes for common problems. |
 | `PROJECT_BRIEF.md`, `DESIGN.md` | The plan and the design rules this was built from. |
 | `CLAUDE.md` | Project notes for the AI coding assistant: status, decisions and next steps. |
