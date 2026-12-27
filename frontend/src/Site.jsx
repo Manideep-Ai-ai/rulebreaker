@@ -5,9 +5,10 @@ import { HowStepper } from './HowStepper.jsx'
 
 const winnerOf = (tries) => tries.find((t) => t.status === 'gap_found')
 
-// One page per nav link, chosen by the address: #/ (finding), #/test, #/how. No router needed.
+// One page per nav link, chosen by the address: #/ (finding), #/run, #/test, #/how. No router needed.
 export const PAGES = {
   finding: { hash: '#/', title: 'RuleBreaker · Finding' },
+  run: { hash: '#/run', title: 'RuleBreaker · The run' },
   test: { hash: '#/test', title: 'RuleBreaker · Test your rules' },
   how: { hash: '#/how', title: 'RuleBreaker · How it works' },
 }
@@ -30,6 +31,7 @@ export function Nav({ page }) {
       <a className="nav-brand" href={PAGES.finding.hash}>RuleBreaker</a>
       <ul className="nav-links">
         <li>{link('finding', 'Finding')}</li>
+        <li>{link('run', 'The run', 'Run')}</li>
         <li>{link('test', 'Test your rules', 'Test')}</li>
         <li>{link('how', 'How it works', 'How')}</li>
       </ul>
@@ -73,7 +75,7 @@ export function Hero({ run }) {
         {found ? `Random guessing found one at try ${found} of ${run.baseline.tries}.` : `Random guessing found none in ${run.baseline.tries} tries.`}
       </p>
       <div className="hero-foot">
-        <a className="btn primary" href="#run">See the evidence</a>
+        <a className="btn primary" href="#/run">See the evidence</a>
         <p className="hero-pitch">{pitch}</p>
       </div>
     </header>

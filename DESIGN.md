@@ -9,7 +9,7 @@ It should look related to my portfolio (manideepreddy.website), but calmer: pape
 ## The screen
 
 Changed 2026-12-27 by owner ("audit report, not costume"): one scrolling page with sections.
-Changed again 2026-12-27 by owner: one page per nav link instead of scrolling. Finding (`#/`: opening finding + the run), Test your rules (`#/test`), How it works (`#/how`). Each opens at its top; the active link is underlined. Sending a rulebook goes to Finding to watch the run.
+Changed again 2026-12-27 by owner: one page per nav link instead of scrolling. Finding (`#/`: the opening finding), The run (`#/run`: rulebook | receipt printer | paths; the sides slide down when the bill feeds out), Test your rules (`#/test`), How it works (`#/how`). Each opens at its top; the active link is underlined. Sending a rulebook goes to The run to watch it.
 
 | Section | Shows |
 |---|---|

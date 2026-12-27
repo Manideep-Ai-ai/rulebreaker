@@ -1,6 +1,7 @@
 // The right column: the money lost and the bill that proves it. Python (POST /api/simulate) works out
 // every bill. "Try your own bill" lets a person type an order, pick benefits and a return.
-// Started from the "Receipt Printer" component by @emiralbayrak038 on 21st.dev; the printer machine was later removed.
+// Ported from the "Receipt Printer" component by @emiralbayrak038 on 21st.dev to plain JSX + CSS (no framer-motion):
+// the machine, its display, the stepped paper feed and the pull-to-tear. The tip buttons became the bill's own choices.
 import { useEffect, useRef, useState } from 'react'
 import { formatRupees } from './tree.js'
 
@@ -64,18 +65,26 @@ function validate({ order, returned }) {
   return null
 }
 
+const TEAR_PX = 74 // pull the paper this far down to tear it off
+
 /**
  * @param {{ draft: {order:string, benefits:string[], returned:string}, onDraft: Function,
- *           onPrint: (moves:string[]) => void, bill: object|null, billId: number,
+ *           onPrint: (moves:string[]) => void, onLanded?: () => void, bill: object|null, billId: number,
  *           printing: boolean, error: string|null, ruleAdded: boolean }} props
  */
-export default function ReceiptPrinter({ shop, draft, onDraft, onPrint, bill, billId, printing, error, ruleAdded, ruleNumber, children }) {
+export default function ReceiptPrinter({ shop, draft, onDraft, onPrint, onLanded, bill, billId, printing, error, ruleAdded, ruleNumber, children }) {
   const [problem, setProblem] = useState(null)
   const [landed, setLanded] = useState(null) // the bill whose paper has finished feeding out
+  const [torn, setTorn] = useState(false)
+  const land = (b) => {
+    setLanded(b)
+    onLanded?.()
+  }
   useEffect(() => {
-    if (bill && reducedMotion()) setLanded(bill)
+    setTorn(false)
+    if (bill && reducedMotion()) land(bill)
     if (!bill) setLanded(null)
-  }, [bill])
+  }, [bill]) // eslint-disable-line react-hooks/exhaustive-deps
   const lost = useCountTo(landed?.money_lost ?? 0)
   const feeding = bill && landed !== bill
 
@@ -91,26 +100,23 @@ export default function ReceiptPrinter({ shop, draft, onDraft, onPrint, bill, bi
       benefits: draft.benefits.includes(key) ? draft.benefits.filter((b) => b !== key) : [...draft.benefits, key],
     })
 
-  const light = error ? 'Calculator offline' : printing || feeding ? 'Working out the bill…' : bill ? `Bill · rule ${ruleNumber} ${ruleAdded ? 'on' : 'not written yet'}` : ''
+  const lamp = error ? 'off' : printing || feeding ? 'busy' : 'ready'
+  const light = error ? 'Calculator offline' : printing || feeding ? 'Printing…' : bill ? `Rule ${ruleNumber} ${ruleAdded ? 'on' : 'not written yet'}` : 'Ready'
 
   return (
-    <section className="bill-panel" aria-labelledby="bill-title">
-      <div className="money">
-        <p id="bill-title" className="money-label">Money lost</p>
-        <p className={`money-amount ${lost > 0 ? 'loss' : ''}`} aria-hidden="true">{formatRupees(lost)}</p>
-        <p className="sr-only">{formatRupees(landed?.money_lost ?? 0)} lost on the last bill</p>
-        {light && <p className="money-sub">{light}</p>}
-      </div>
+    <section className="printer-col" aria-labelledby="bill-title">
+      <div className="printer">
+        <div className="display">
+          <p className="display-top">
+            <span id="bill-title">Money lost</span>
+            <span className={`lamp ${lamp}`} aria-hidden="true" />
+          </p>
+          <p className={`display-amount ${lost > 0 ? 'loss' : ''}`} aria-hidden="true">{formatRupees(lost)}</p>
+          <p className="sr-only">{formatRupees(landed?.money_lost ?? 0)} lost on the last bill</p>
+          <p className="display-sub">{light}</p>
+        </div>
 
-      {children /* the actions sit between the money and the bill that proves it */}
-
-      <div className="bill-wrap">
-        {bill && <Receipt key={billId} bill={bill} onLanded={() => setLanded(bill)} />}
-      </div>
-
-      <details className="own-bill">
-        <summary>Try your own bill</summary>
-        <form className="bill-form" onSubmit={submit} noValidate>
+        <form className="printer-controls" onSubmit={submit} noValidate>
           <div className="field-row">
             <label className="field">
               <span>Order ₹</span>
@@ -133,48 +139,90 @@ export default function ReceiptPrinter({ shop, draft, onDraft, onPrint, bill, bi
             ))}
           </fieldset>
           {(problem || error) && <p className="form-problem" role="alert">{problem || error}</p>}
-          <button type="submit" className="btn" disabled={printing}>
-            {printing ? 'Working…' : 'Work out the bill'}
+          <button type="submit" className="print-btn" disabled={printing}>
+            {printing ? 'Printing…' : bill && !torn ? 'Print again' : 'Print bill'}
           </button>
         </form>
-      </details>
+        <div className="slot" aria-hidden="true" />
+      </div>
+
+      <div className="paper-well">
+        {bill && !torn && <Receipt key={billId} bill={bill} onLanded={() => land(bill)} onTear={() => setTorn(true)} />}
+        {torn && <p className="torn-note">Bill torn off. Press Print bill for a new one.</p>}
+      </div>
+
+      {children /* Approve and Replay sit under the printer */}
     </section>
   )
 }
 
-function Receipt({ bill, onLanded }) {
+/** The paper. Pull it down past TEAR_PX (or press "Tear off") to tear it from the machine. */
+function Receipt({ bill, onLanded, onTear }) {
   const money = (n) => (n < 0 ? `−${formatRupees(-n)}` : formatRupees(n))
   const unearned = bill.lines.some((l) => l.unearned)
+  const [pull, setPull] = useState(0)
+  const [leaving, setLeaving] = useState(false)
+  const start = useRef(null)
+
+  const tear = () => {
+    if (reducedMotion()) return onTear()
+    setLeaving(true)
+  }
+  const down = (e) => {
+    if (e.button !== 0 || e.pointerType === 'touch') return // touch keeps scrolling the page; it uses the Tear off button
+    start.current = e.clientY
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const move = (e) => start.current !== null && setPull(Math.max(0, Math.min(e.clientY - start.current, 120)))
+  const up = () => {
+    if (start.current === null) return
+    start.current = null
+    if (pull > TEAR_PX) tear()
+    else setPull(0)
+  }
+
   return (
-    <article
-      className="receipt"
-      onAnimationEnd={(e) => e.target === e.currentTarget && onLanded()}
-      aria-label="Bill"
-    >
-      {bill.status === 'rejected' ? (
-        <>
-          <p className="receipt-big">Rejected</p>
-          <p className="receipt-note">{bill.reason}</p>
-        </>
-      ) : (
-        <>
-          {bill.lines.map((l) => (
-            <p key={l.label} className="receipt-line">
-              <span>{l.label}{l.unearned ? ' *' : ''}</span>
-              <span>{money(l.amount)}</span>
-            </p>
-          ))}
-          <hr />
-          <p className="receipt-line"><span>Customer paid</span><span>{money(bill.customer_paid)}</span></p>
-          <p className="receipt-line"><span>Shop's cost</span><span>{money(bill.shop_cost)}</span></p>
-          <p className="receipt-line strong"><span>Profit</span><span>{money(bill.profit)}</span></p>
-          {bill.fair_profit !== bill.profit && (
-            <p className="receipt-line"><span>Fair profit</span><span>{money(bill.fair_profit)}</span></p>
-          )}
-          <p className="receipt-note">{bill.reason}</p>
-          {unearned && <p className="receipt-foot">* Not earned by the goods kept</p>}
-        </>
-      )}
-    </article>
+    <>
+      <article
+        className={`receipt ${leaving ? 'leaving' : ''} ${pull ? 'pulled' : ''}`}
+        style={pull && !leaving ? { transform: `translateY(${pull}px) rotate(${pull / 60}deg)` } : undefined}
+        onAnimationEnd={(e) => {
+          if (e.target !== e.currentTarget) return
+          if (e.animationName === 'tear') onTear()
+          else onLanded()
+        }}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        aria-label="Bill"
+      >
+        {bill.status === 'rejected' ? (
+          <>
+            <p className="receipt-big">Rejected</p>
+            <p className="receipt-note">{bill.reason}</p>
+          </>
+        ) : (
+          <>
+            {bill.lines.map((l) => (
+              <p key={l.label} className="receipt-line">
+                <span>{l.label}{l.unearned ? ' *' : ''}</span>
+                <span>{money(l.amount)}</span>
+              </p>
+            ))}
+            <hr />
+            <p className="receipt-line"><span>Customer paid</span><span>{money(bill.customer_paid)}</span></p>
+            <p className="receipt-line"><span>Shop's cost</span><span>{money(bill.shop_cost)}</span></p>
+            <p className="receipt-line strong"><span>Profit</span><span>{money(bill.profit)}</span></p>
+            {bill.fair_profit !== bill.profit && (
+              <p className="receipt-line"><span>Fair profit</span><span>{money(bill.fair_profit)}</span></p>
+            )}
+            <p className="receipt-note">{bill.reason}</p>
+            {unearned && <p className="receipt-foot">* Not earned by the goods kept</p>}
+          </>
+        )}
+      </article>
+      {!leaving && <button type="button" className="tear-btn" onClick={tear}>Tear off</button>}
+    </>
   )
 }

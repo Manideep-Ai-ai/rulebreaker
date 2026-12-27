@@ -89,18 +89,22 @@ export default function App() {
   const [s, setS] = useState(EMPTY)
   const [draft, setDraft] = useState({ order: '', benefits: [], returned: '' })
   const [printer, setPrinter] = useState({ bill: null, billId: 0, printing: false, error: null })
+  const [paperOut, setPaperOut] = useState(false) // the side columns slide down once the bill has fed out
+  useEffect(() => { if (page === 'run') setPaperOut(false) }, [page])
   const finishing = useRef(null) // what to do once every streamed try has been drawn
 
   const shop = readShop ?? run?.shop ?? status?.default_shop
   const fix = s.ruleAdded ? run?.fix : null
 
   const printBill = async (moves, fixKey = fix, forShop = shop) => {
+    setPaperOut(false)
     setPrinter((p) => ({ ...p, printing: true, error: null }))
     try {
       const bill = await simulateBill(moves, { fix: fixKey, shop: forShop })
       setPrinter((p) => ({ bill, billId: p.billId + 1, printing: false, error: null }))
     } catch (err) {
       setPrinter((p) => ({ ...p, printing: false, error: err.message || 'The simulator did not answer.' }))
+      setPaperOut(true)
     }
   }
   const printTry = (moves, fixKey, forShop) => {
@@ -169,9 +173,8 @@ export default function App() {
     finishing.current = null
     const before = run // shown until Gemini has read the new rules, and again if the attack fails
     const started = Date.now()
-    // the box is on its own page: go to the finding page and bring the board into view to watch the run
-    window.location.hash = PAGES.finding.hash
-    setTimeout(() => document.getElementById('run')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }), 0)
+    // the box is on its own page: go to the run page to watch the run
+    window.location.hash = PAGES.run.hash
     setS((x) => ({ ...(before ? x : { ...EMPTY, phase: 'reading' }), waiting: started, notice: null }))
     try {
       const isPdf = file && file.name.toLowerCase().endsWith('.pdf')
@@ -244,6 +247,8 @@ export default function App() {
   const busy = Boolean(s.waiting) || s.phase === 'reading' || s.phase === 'attacking'
   const ruleNumber = shop ? ruleLines(shop).length + 1 : 0
   const names = Object.fromEntries((shop?.benefits ?? []).map((b) => [b.key, b.name]))
+  // up while the printer works; down once the paper is out. Never hidden during a live attack, so the paths stay in view.
+  const sideOut = String(paperOut || !printer.bill || busy)
   const offReason = status && !status.has_key ? 'Add GOOGLE_API_KEY to the .env file to start new attacks.' : null
 
   return (
@@ -253,7 +258,11 @@ export default function App() {
       <main id="content" ref={content} tabIndex={-1}>
       {page === 'finding' && <>
       <Hero run={runs[0] ?? null} />
-      <section className="board" id="run" aria-label="The finding">
+      </>}
+
+      {page === 'run' && <>
+      <section className="board" id="run" aria-labelledby="run-title">
+        <h1 id="run-title" className="sr-only">The run</h1>
         <div className="board-bar">
           <p className="audit-line">
             {run ? `${findingLabel(run)} · ${run.model}` : s.waiting ? 'New run in progress' : 'No run yet'}
@@ -280,12 +289,16 @@ export default function App() {
             </label>
           )}
         </div>
+        <div className="side side-rules" data-out={sideOut}>
         {shop ? (
           <Rulebook shop={shop} torn={s.phase === 'gap' && !s.replaying} patched={s.ruleAdded} missingRule={run?.missing_rule} suggestedRule={run?.suggested_rule} />
         ) : (
           <section className="rulebook" aria-label="The shop's rulebook" />
         )}
-        <PathTree tries={s.tries} revealed={s.revealed} phase={s.phase} ruleNumber={ruleNumber} names={names} />
+        </div>
+        <div className="side side-paths" data-out={sideOut}>
+          <PathTree tries={s.tries} revealed={s.revealed} phase={s.phase} ruleNumber={ruleNumber} names={names} />
+        </div>
         <div className="right">
           <div className={`status ${tone}`} role="status" aria-live="polite">
             {s.notice && <p className="status-note warn">{note}</p>}
@@ -301,6 +314,7 @@ export default function App() {
               draft={draft}
               onDraft={setDraft}
               onPrint={(moves) => printBill(moves)}
+              onLanded={() => setPaperOut(true)}
               ruleAdded={s.ruleAdded}
               ruleNumber={ruleNumber}
               {...printer}
