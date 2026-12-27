@@ -2,6 +2,14 @@
 // The opening numbers come from the newest saved run, never from fixed text.
 import { formatRupees } from './tree.js'
 import { HowStepper } from './HowStepper.jsx'
+import { GlassCube } from './GlassCube.tsx'
+
+// The hero picture beside the text: the owner's glass cube in the brand's blue-to-green light.
+const cube = (
+  <div className="hero-visual">
+    <GlassCube palette="ocean" wheelZoom={false} aria-label="Decorative glass cube lit in blue and green" />
+  </div>
+)
 
 const winnerOf = (tries) => tries.find((t) => t.status === 'gap_found')
 
@@ -55,15 +63,19 @@ export function Hero({ run }) {
   const pitch = 'RuleBreaker finds the gaps in pricing rules before a customer does.'
   if (!winner) {
     return (
-      <header className="hero">
-        <h1 className="hero-title">{pitch}</h1>
-        <a className="btn primary" href="#/test">Test your rules</a>
+      <header className="hero hero-split">
+        <div className="hero-text">
+          <h1 className="hero-title">{pitch}</h1>
+          <a className="btn primary" href="#/test">Test your rules</a>
+        </div>
+        {cube}
       </header>
     )
   }
   const found = run.baseline?.found_at
   return (
-    <header className="hero">
+    <header className="hero hero-split">
+      <div className="hero-text">
       <p className="finding-id">{findingLabel(run)}</p>
       <h1 className="hero-title">
         <span className="finding-amount">{formatRupees(winner.money_lost)}</span>
@@ -78,6 +90,8 @@ export function Hero({ run }) {
         <a className="btn primary" href="#/run">See the evidence</a>
         <p className="hero-pitch">{pitch}</p>
       </div>
+      </div>
+      {cube}
     </header>
   )
 }
