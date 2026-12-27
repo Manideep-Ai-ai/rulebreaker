@@ -339,7 +339,7 @@ export default function App() {
       <section className="own" aria-labelledby="own-title" hidden={page !== 'test'}>
         <div className="own-inner">
           <h1 id="own-title" className="own-title">Find the gap before a customer does.</h1>
-          <p className="own-lede">Paste a pricing rulebook or attach a .txt, .md or .pdf. Gemini reads it, then plays a clever customer for 5, 10 or 15 tries. Python works out every rupee. The run opens on the Finding page.</p>
+          <p className="own-lede">Paste a pricing rulebook or attach a .txt, .md or .pdf. Gemini reads it, then plays a clever customer for 5, 10 or 15 tries. Python works out every rupee. You watch it happen on The run.</p>
           <Composer
             onSubmit={attack} busy={busy} offReason={offReason} sampleText={status?.sample_rulebook ?? ''}
             models={status?.models ?? []} efforts={status?.efforts ?? {}}

@@ -106,6 +106,8 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
 
 - Commercial (owner asked 2026-12-27, from a pasted spec for another brand, adapted to RuleBreaker): `video/` is a Remotion + TypeScript project. 10.7 s, 1920x1080, 60 fps, 642 frames, H.264 bt709, 48 kHz stereo. Every number is from run `408adf46f1e7`; no photos, no third-party marks, no claim that the AI beats random. Sound is synthesised by `video/scripts/soundtrack.py` (-14.1 LUFS, -1.3 dBTP). See `video/README.md`. Renders, preview, contact sheet and ZIP go to `video/out/` (gitignored).
 
+- Full-page redesign (owner asked 2026-12-27): no page is boxed any more. Finding is a 210svh scroll stage: the glass cube fills the frame (sticky, edge to edge), the finding on the left, "How to use it" (3 steps) on the right; scroll drives the cube camera through a new `progress` prop in `GlassCube.tsx` and lights the steps. The run, Test and How are full-width sections (`--pad` keeps content to 1280px). DESIGN.md rewritten as a 14-section design system. Checked in Chrome on desktop and in 390px frames: no sideways scroll, no console errors. Not checked: real reduced-motion setting.
+
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.

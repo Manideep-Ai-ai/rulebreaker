@@ -51,13 +51,15 @@ a { color: inherit; }
 .skip { position: absolute; left: 12px; top: -48px; z-index: 2; padding: 8px 12px; background: var(--ink); color: var(--surface); }
 .skip:focus { top: 12px; }
 
-.site > * { max-width: var(--max); margin-inline: auto; padding-inline: var(--gap); }
+/* Full-page sections: backgrounds run edge to edge; only the content keeps to --max. No boxed pages. */
+.site { --pad: max(var(--gap), calc((100% - var(--max)) / 2 + var(--gap))); }
+.board, .own, .limits-block, .site-footer { padding-inline: max(var(--gap), calc((100% - var(--max)) / 2 + var(--gap))); }
 
 /* ---------- Navbar ---------- */
 .nav {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: 24px;
@@ -389,7 +391,7 @@ a { color: inherit; }
 .composer-note { flex-basis: 100%; font-weight: 600; color: var(--ink); }
 
 @media (max-width: 520px) {
-  .own { border-radius: 14px; padding-inline: 14px; }
+
   .composer-card { padding-left: 16px; }
   .composer-bar-inner .pill { padding-inline: 8px; }
   .model-menu .pill-text { max-width: 11ch; overflow: hidden; text-overflow: ellipsis; }
@@ -571,16 +573,67 @@ a { color: inherit; }
   .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "printer" "paths" "rules"; }
 }
 
-/* ---------- Finding hero: text beside the glass cube ---------- */
-.hero-split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--gap); }
-.hero-visual { height: clamp(360px, 44vw, 560px); border-radius: 16px; overflow: hidden; }
 .glass-cube { position: relative; isolation: isolate; width: 100%; height: 100%; min-height: 320px; overflow: hidden; user-select: none; }
 .glass-cube-probe { position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; background: var(--bg); }
 .glass-cube-orbit { position: absolute; inset: 0; z-index: 10; padding: 0; background: transparent; border: 0; cursor: grab; touch-action: pan-y; } /* phones still scroll the page over the cube; a sideways drag turns it */
 .glass-cube[data-dragging] .glass-cube-orbit { cursor: grabbing; }
 .glass-cube-orbit:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .glass-cube-failed { position: absolute; inset: auto 24px 32px; z-index: 10; text-align: center; font-size: var(--fs-sm); color: var(--ink); }
-@media (max-width: 860px) {
-  .hero-split { grid-template-columns: minmax(0, 1fr); }
-  .hero-visual { height: 320px; }
+
+
+/* ---------- Finding: the cube fills the frame; the finding on the left, how to use it on the right ---------- */
+.stage { position: relative; height: 210svh; }
+.stage-frame {
+  position: sticky; top: 60px; height: calc(100svh - 60px); overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.62fr);
+  align-items: center; gap: var(--gap);
+  padding-inline: max(var(--gap), calc((100% - var(--max)) / 2 + var(--gap)));
 }
+.stage-cube { position: absolute !important; inset: 0; z-index: 0; min-height: 0; }
+.stage-text, .stage-steps { position: relative; z-index: 1; }
+/* light veils at the edges keep the side text readable over the studio grey; the cube stays clear in the middle */
+.stage-frame::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgb(238 241 244 / 0.92) 0%, rgb(238 241 244 / 0.7) 26%, rgb(238 241 244 / 0) 42%, rgb(238 241 244 / 0) 70%, rgb(238 241 244 / 0.7) 80%, rgb(238 241 244 / 0.92) 100%); }
+@media (max-width: 960px) { .stage-frame::after { display: none; } }
+.stage-text { grid-column: 1; }
+.stage-steps { grid-column: 3; }
+.stage .finding-amount { font-size: clamp(56px, 6.4vw, 104px); }
+.stage .finding-line { font-size: clamp(26px, 2.5vw, 38px); }
+.stage .finding-missing { font-size: var(--fs-base); }
+.stage .hero-pitch { margin-top: 18px; }
+.stage-steps ol { display: grid; gap: 18px; margin-top: 14px; padding: 0; list-style: none; }
+.stage-steps li { display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; opacity: 0.5; transition: opacity 300ms ease-out; }
+.stage-steps li.is-lit { opacity: 1; }
+.step-num { grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 500 var(--fs-sm)/1 var(--mono); color: var(--surface); background: var(--ink); }
+.stage-steps strong { font-size: var(--fs-lg); line-height: 28px; }
+.stage-steps li p { font-size: var(--fs-md); line-height: 1.45; color: #3d4a5e; }
+.stage-link { display: inline-block; margin-top: 22px; font-weight: 700; color: var(--green); text-underline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .stage-steps li { opacity: 1; } }
+@media (max-width: 960px) {
+  .stage { height: auto; }
+  .stage-frame { position: relative; top: 0; height: auto; overflow: visible; grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 32px 40px; }
+  .stage-cube { position: relative !important; inset: auto; order: 1; height: 62svh; width: calc(100% + 2 * var(--gap)) !important; margin-inline: calc(-1 * var(--gap)); }
+  .stage-text { order: 0; padding-bottom: 24px; }
+  .stage-steps { order: 2; grid-column: 1; padding-top: 28px; }
+}
+
+/* ---------- Other pages, full page ---------- */
+.board { min-height: calc(100svh - 60px); padding-top: 0; background: var(--surface); }
+@media (min-width: 861px) {
+  .side-rules { padding-right: var(--gap); border-right: 1px solid var(--line); align-self: stretch; }
+  .side-paths { padding-left: var(--gap); border-left: 1px solid var(--line); align-self: stretch; }
+}
+.paths-empty { border: 0; }
+.own { margin-top: 0; border-radius: 0; min-height: calc(100svh - 60px); display: grid; align-content: center; padding-inline: var(--pad); }
+.ps-sticky { padding-inline: var(--gap); }
+.limits-block { margin-top: 0; padding-block: clamp(40px, 6vw, 72px); color: #dbe4ee; background: var(--ink); }
+.limits-block .limits-title { margin-top: 0; font-size: var(--fs-lg); color: var(--surface); }
+.limits-block .limits { color: #c9d6e6; }
+.site-footer { border-top: 1px solid var(--line); }
+/* How it works: one white full-width stage, no panel inside it */
+.ps-root { background: var(--surface); }
+.ps-track { background: var(--bg); }
+.ps-panel { padding: 12px 0; border-radius: 0; background: none; }
+.ps-art-box, .ps-art-box.is-on { border-radius: 0; background: none; }
+/* The run: the column rules divide the page, so the rulebook needs no edge of its own */
+@media (min-width: 861px) { .rulebook { border-left: 0; padding-left: 0; } }

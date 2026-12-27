@@ -60,7 +60,7 @@ Optional settings in `.env`:
 
 A step-by-step guide for a first look is in [RUN_GUIDE.md](RUN_GUIDE.md). In short, the site has four pages:
 
-1. **Finding** (`#/`): the newest real finding, the money lost, and the missing rule, beside a glass cube.
+1. **Finding** (`#/`): the glass cube fills the screen. On the left, the newest real finding: the money lost and the missing rule. On the right, how to use it in three steps. Scrolling turns the camera around the cube.
 2. **The run** (`#/run`): the rulebook on the left (with the **Missing rule**), the receipt printer in the middle (its screen shows the money lost; the bill proves it), and the paths tried on the right (the winning path is red). Change the order, return or benefits on the printer and press **Print bill** to work out any bill.
 3. **Approve the fix** adds the suggested rule, on your page only: it never changes a saved run. The rule joins the rulebook, the path stops at a wall, and the money lost counts down to ₹0. **Replay with new rule** then runs every try again on the new rulebook, in Python, with no new AI calls.
 4. **Test your rules** (`#/test`): paste rules, attach a .txt, .md or .pdf with **+**, or press **Use the sample shop**. Pick a model and an effort (Low 5, Medium 10 or Max 15 tries; random guessing gets the same number), then press Enter or the arrow. The page moves to The run. If Gemini fails, the last real run comes back.
@@ -118,7 +118,7 @@ A step-by-step guide for a first look is in [RUN_GUIDE.md](RUN_GUIDE.md). In sho
 | `frontend/src/Rulebook.jsx` | The rulebook panel on the left: the rules, the missing rule after a gap, and the new rule after a fix. |
 | `frontend/src/PathTree.jsx` | The branching paths on the right of The run, drawn from the run's tries. |
 | `frontend/src/ReceiptPrinter.jsx` | The printer in the middle of The run: the screen with the money lost, the bill's choices, Print bill, the paper feed and tear-off. |
-| `frontend/src/GlassCube.tsx` | The glass cube beside the Finding text, drawn with WebGL 2. Decoration only. |
+| `frontend/src/GlassCube.tsx` | The full-screen glass cube on Finding, drawn with WebGL 2. Scrolling moves its camera. Decoration only. |
 | `frontend/src/HowStepper.jsx` | The scroll-driven five steps on How it works. |
 | `frontend/src/tree.js` | Small helpers: rupee formatting, move labels and the tree layout. Tested by `tree.test.js` (`npm test`). |
 | `frontend/src/api.js` | The calls from the page to the server. |

@@ -1,77 +1,147 @@
-# RuleBreaker: design
+# RuleBreaker: DESIGN.md
 
-This is a starting point. Lines marked **[MINE]** are for me to fill in or change.
+The design system for RuleBreaker. Use it to generate or critique any screen. Values are taken from `frontend/src/styles.css`; when this file and the CSS disagree, fix one of them, don't guess. Earlier versions of this file (decision history) are in git.
 
-## Feeling
-Like: clever, tense, handmade. Never like: corporate, cute, busy.
-It should look related to my portfolio (manideepreddy.website), but calmer: paper, labels and arrows, very few stickers.
+## 1. Purpose and scope
 
-## The screen
+- Covers the web page in `frontend/`: Finding (`#/`), The run (`#/run`), Test your rules (`#/test`), How it works (`#/how`), navbar and footer.
+- Also governs the commercial in `video/` for colour, type and honesty rules (section 11).
+- Out of scope: the API (`server.py`), the simulator, emails, slides.
 
-Changed 2026-12-27 by owner ("audit report, not costume"): one scrolling page with sections.
-Changed again 2026-12-27 by owner: one page per nav link instead of scrolling. Finding (`#/`: the opening finding), The run (`#/run`: rulebook | receipt printer | paths; the sides slide down when the bill feeds out), Test your rules (`#/test`), How it works (`#/how`). Each opens at its top; the active link is underlined. Sending a rulebook goes to The run to watch it.
+## 2. Product and user principles
 
-| Section | Shows |
-|---|---|
-| Navbar | RuleBreaker · The run · Test your rules · How it works |
-| Opening | What it does in one sentence, and the newest real run's finding (from data) |
-| The run, left | The shop's rulebook as a plain document panel. After a gap: "Missing rule". After Fix: the new rule, marked "Added" |
-| The run, middle | The paths tried, growing like branches. **This is the signature.** |
-| The run, right | Saved runs, status, Fix the rule / Replay with new rule, money lost (once, large), the bill, and "Try your own bill" (folded) |
-| Test your own rules | The rulebook box: paste or attach, Find gaps |
-| How it works | Scroll-driven stepper (HowStepper.jsx, from floo.design, MIT): read, attack, check, name the missing rule, prove the fix, each with its own line drawing; honest limits below |
-| Footer | Gemini reads and plans; every rupee is calculated in Python |
+- **Job:** show where a pricing rulebook leaks money, how much, and the one rule that closes it.
+- **Primary user:** a reviewer with about two minutes. Shop owners, pricing and finance teams come second.
+- **Success:** 3 of 3 first-time viewers name the gap, the money lost and the fix within 2 minutes, unaided. A real run shows within 2 s, with or without an API key.
+- **Principles:**
+  1. Evidence first. Every number on screen comes from a real saved run, computed by Python. Never a placeholder number.
+  2. Honest. Always show random guessing next to the AI. Never claim the AI beats it.
+  3. One climax. Approving the fix is the main moment; nothing else competes.
+  4. Full pages, not boxes. Each page fills the screen edge to edge.
+- **Brand personality:** clever, tense, exact. Never corporate, cute or busy.
 
-On a phone the run stacks as: money lost, paths, rulebook.
+## 3. Visual hierarchy and layout rules
 
-## Colour
-| Use | Colour |
-|---|---|
-| Background | #EEF1F4 cool grey |
-| Panels | #FFFFFF |
-| Main text | #1C2B44 navy |
-| Secondary text | #5B6676 |
-| Borders | #C9D1DB |
-| Green | #3F6B4F (main buttons, quiet path lines, "Added") |
-| Money lost only | #B3261E red |
+- Every page is a full-page section: its background runs edge to edge. Only the content keeps to `--max` (1280px), using `--pad` = `max(--gap, (100% - --max) / 2 + --gap)`.
+- Never wrap a page's content in a card, a rounded panel or a boxed container. Divide with full-height 1px column rules or full-width colour bands.
+- The navbar is sticky, 60px tall, and always above page content (`z-index: 20`).
+- **Finding:** the glass cube fills the whole first screen, centred. The finding sits on the left (id, ₹ amount, sentence, missing rule, agent vs random, See the evidence). "How to use it" sits on the right (3 steps, Test your rules link). Soft light veils at the left and right edges keep the text readable over the cube.
+- **The run:** rulebook | receipt printer | paths, on one white full-width page with column rules. The printer is the one object allowed to look like a thing, because it is a machine.
+- **Test your rules:** one full-screen gradient stage, the box centred.
+- **How it works:** one white full-screen scroll stepper, then a full-width navy band for "What it cannot do yet".
+- Reading order on each page: the money, then the cause, then the action.
 
-Changed 2026-12-27 by owner: cream was replaced with cool grey and white panels, because the cream page with paper props read as an AI default. Earlier: cream #F1EADB, before that soft green #AFC6A9.
-No offset shadows, glass, blur or gradients. Panels use a 1px border and 8px corners.
+## 4. Token and visual-system guidance
 
-Use red for nothing except money lost and the winning path. Never rely on colour alone: also change the label or line style.
-**[MINE]** changes:
-
-## Type
-DM Sans for everything. Alfa Slab One only for the "RuleBreaker" wordmark. Special Elite only for the rulebook's own rule text, because it is a document. No handwriting font (Caveat was removed 2026-12-27).
-**[MINE]** changes:
-
-## Four states
-1. **Ready:** clean rulebook, no paths, ₹0 lost.
-2. **Attacking:** paths grow one by one. Failed paths fade and show why they failed.
-3. **Gap found:** the rulebook shows "Missing rule". The path turns red. Money lost shows the amount in red. Saved runs always open here.
-4. **Fixed:** the new rule joins the list, marked "Added". The same path stops at a wall. Money lost counts down to ₹0.
-
-Also design: loading, no key, error, and "no gap found".
-
-## Motion
-Pressing Fix the rule is the main moment: about 1 second (the bill settles, then the money counts down). Paths take about 0.4 seconds each. Nothing loops. With reduced motion, show the final state.
-
-## Words on screen
-Plain and short. "Gap found. No rule was broken, but ₹32,000 was lost."
-
-## Never
-Dashboard card grids, purple gradients, glowing effects, emoji icons, fake numbers, or more than two stickers.
-
-## My elements [MINE]
-| Element | File | Where it goes |
+| Token | Value | Use |
 |---|---|---|
-| | | |
+| `--bg` | #EEF1F4 | Page background |
+| `--surface` | #FFFFFF | The run and How it works stages, button text on dark |
+| `--ink` | #1C2B44 | Text, focus rings, the navy band |
+| `--muted` | #5B6676 | Secondary text (5.9:1 on white) |
+| `--line` | #C9D1DB | Hairlines and column rules |
+| `--green` | #3F6B4F | Main actions, "Added", quiet path lines |
+| `--blue` | #7FA3C7 | Small details only, never text |
+| `--red` | #B3261E | Money lost and the winning path, nothing else |
 
-## References [MINE], up to 5
-| Image | The one thing I am taking from it |
-|---|---|
-| | |
+- **Type:** DM Sans for everything. IBM Plex Mono for rule text, bills and the audit line. Newsreader only for the finding sentence. Alfa Slab One only for the "RuleBreaker" wordmark.
+- **Sizes:** `--fs-xs` 12, `--fs-sm` 13, `--fs-md` 14, `--fs-base` 16, `--fs-lg` 20, `--fs-title` 28, `--fs-hero` clamp(32–52), `--fs-money` clamp(36–48), `--fs-figure` clamp(64–112). Don't add one-off sizes.
+- **Spacing:** `--gap` clamp(16–28px). **Radius:** `--radius` 8px, for controls only (buttons, inputs, chips), never for page containers.
+- **Elevation:** none on pages. Shadows only on the printer, its paper and the Test box.
+- **Motion:** ease-out, no overshoot. Hover 120ms, press 80ms (1px sink; round buttons scale 0.94), menus 150–200ms, the box opens in 200–250ms. Page switches are instant.
+- **3D:** only the glass cube (WebGL 2) is 3D. On Finding, scrolling drives its camera (half a turn, rising, pulling back mid-way) and lights the how-to steps in turn.
 
-## Test page and motion (owner approved 2026-12-27)
-- Test your rules sits on a soft gradient (owner asked, 2026-12-27): blue top left, green top right, a cream-to-amber glow rising behind the box, with a faint ledger grid and navy text. It replaces the first navy stage. The box is rebuilt from the 21st.dev PromptInput: a pill that opens on click, a Gemini model picker, an effort switch (5 / 10 / 15 tries), + to attach, a file tab that slides up behind the box, a round send button. No microphone. No pink gradient.
-- Motion: ease-out everywhere, no overshoot. Hover 120 ms, press 80 ms (1 px sink; round buttons scale 0.94), the box opens in 200–250 ms, the menu in 150–200 ms with a sliding highlight. Bill entrance 200 ms / 4 px. "Added" highlight fades over 600 ms. Replays are capped at about 4 s. Page switches stay instant.
+## 5. Component selection and usage rules
+
+| Component | File | Use it for | Rule |
+|---|---|---|---|
+| Nav | `Site.jsx` | Page switching | 4 links; short labels under 520px; active link underlined |
+| Stage hero | `Site.jsx` (`Hero`) | Finding page only | Built from the newest saved run; falls back to the pitch with no gap |
+| GlassCube | `GlassCube.tsx` | Finding only | Decoration; `interactive={false}`, `wheelZoom={false}`, `progress` from scroll |
+| Rulebook | `Rulebook.jsx` | The run, left | Shows "Missing rule" after a gap, "New rule … Added" after a fix |
+| ReceiptPrinter | `ReceiptPrinter.jsx` | The run, middle | The screen shows money lost once; the bill proves it |
+| PathTree | `PathTree.jsx` | The run, right | The signature; the winning path is red, failed paths fade with a reason |
+| Composer | `Composer.jsx` | Test your rules | Paste, attach (+), model and effort, send; Ctrl/Cmd+Enter |
+| HowStepper | `HowStepper.jsx` | How it works | Scroll-driven, 5 steps, line art per step |
+| Button | `.btn`, `.btn.primary` | Actions | One primary (green) action per view |
+
+- Don't add a component for something an existing one does.
+- [NEEDS TEAM INPUT] the owner's own landing component, when it arrives: where it replaces or joins the stage hero.
+
+## 6. Interaction states and behavior
+
+- **Run states:** Ready (clean rulebook, ₹0) → Attacking (paths grow; step and running clock; a note after 20 s) → Gap found (Missing rule, red path, red money; saved runs open here) → Fixed (new rule "Added", path stops at a wall, money counts down to ₹0 in about 1 s).
+- **Also design:** loading, no API key (attacks off, saved run still shown), error (back to the saved run with one notice line, typed rulebook kept), no gap found.
+- **Buttons:** hover inverts to navy; press sinks 1px; disabled buttons say why in a hint line.
+- **Focus:** a 2px navy ring, offset 2px; a cream ring inside the printer.
+- **Keyboard:** everything reachable; Tear off has a button; the cube is not a tab stop on Finding.
+- **Touch:** phones scroll over the cube; the paper is torn with the button, not a drag.
+
+## 7. Content and microcopy guidance
+
+- Plain, short, active, sentence case. Say what happened in rupees: "Gap found. No rule was broken, but the shop lost money."
+- Name actions by what they do, and keep the name through the flow: "Approve the fix" → "Added"; "Replay with new rule".
+- Errors say what happened and what to do next. They never apologise.
+- Use the Indian rupee format (₹6,00,000) everywhere.
+- Never invent results, quotes or customers. Unknowns are "Not tested".
+
+## 8. Accessibility requirements
+
+- Target: WCAG 2.2 AA. [NEEDS TEAM INPUT] if a formal audit is required.
+- Body text at least 4.5:1. Muted text only on white or `--bg`, or on the light veils on Finding.
+- Never colour alone: red always comes with a label ("Gap", "Money lost") or a line style.
+- Live status uses `role="status"` and `aria-live="polite"`; the running clock is hidden from screen readers.
+- Each page has one `h1`; focus moves to `<main id="content">` on page change; there is a skip link.
+- Reduced motion: no animation or transition; the cube stays still; all how-to steps show at full strength; final states shown.
+
+## 9. Responsive behavior
+
+- Breakpoints: 960px (Finding stacks: text, a full-width 62svh cube band, steps), 860px (The run stacks: printer, paths, rulebook), 520px (short nav labels).
+- No sideways scrolling at 390px on any page.
+- Full-bleed stays full-bleed on phones; content padding drops to `--gap`.
+
+## 10. AI-specific UI patterns
+
+- Say which model answered (audit line) and when Gemini is slow or busy.
+- Split the work visibly: Gemini reads rules and plans tries; Python decides every number.
+- Show uncertainty: rules the reader couldn't map are "Not tested", never dropped.
+- Approving a fix is the user's decision, on their page only. It never changes a saved run.
+- Uploaded rulebooks are untrusted text; the UI never renders them as HTML.
+
+## 11. Anti-patterns and prohibited choices
+
+- Boxed or carded page layouts, rounded page panels, dashboard card grids.
+- Red for anything except money lost and the winning path.
+- Purple gradients, neon glow, glassmorphism on UI chrome, emoji icons, more than two decorative stickers.
+- A cream "paper" page background (rejected 2026-12-27 as an AI default).
+- Fake numbers, fake testimonials, a claim that the AI beats random guessing.
+- Third-party logos, brand marks or photos without a licence (also in `video/`).
+- Looping animation outside the cube; motion that ignores reduced motion.
+
+## 12. Canonical design references
+
+- The live components: `frontend/src/*.jsx` and `styles.css`.
+- The film: `docs/media/rulebreaker-commercial.mp4` (palette and tone in motion).
+- Sources, ported to plain JSX + CSS: 21st.dev "Receipt Printer" (@emiralbayrak038), 21st.dev "AI chat input" / PromptInput (@jahed), floo.design process stepper (MIT, Andrii Boichuk), the owner's WebGL glass cube.
+- [NEEDS TEAM INPUT] a Figma file or Storybook, if one is wanted.
+
+## 13. Preflight checklist before generating UI
+
+- [ ] Which page is this, and what is its one job?
+- [ ] Does the page fill the screen edge to edge, with no wrapping card?
+- [ ] Do the numbers come from a saved run, not typed in?
+- [ ] Is red used only for money lost or the winning path?
+- [ ] Is there exactly one primary action?
+- [ ] Are only existing tokens and components used?
+- [ ] What does it show while loading, with no key, on error, and with no gap?
+
+## 14. Final UI QA checklist
+
+- [ ] `npm run build` and `npm test` pass; no console errors.
+- [ ] Checked in Chrome on desktop and at 390px; no sideways scroll.
+- [ ] Keyboard only: every control is reachable, with a visible focus ring.
+- [ ] Reduced motion on: final states shown, nothing moves.
+- [ ] Text contrast is 4.5:1 or better, including over the cube.
+- [ ] The navbar stays above page content while scrolling.
+- [ ] The random-guessing result is visible next to the AI's.
+- [ ] Copy is plain, in sentence case, and names the real page ("The run", not "Finding").

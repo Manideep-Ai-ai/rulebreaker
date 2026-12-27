@@ -53,6 +53,8 @@ export interface GlassCubeProps extends Omit<React.HTMLAttributes<HTMLDivElement
   wheelZoom?: boolean
   /** The light studio (default), the dark "dusk" one, or "auto" to follow the page's light or dark theme. */
   theme?: "light" | "dark" | "auto"
+  /** RuleBreaker addition: page scroll, 0 to 1. When given, it drives the camera instead of the self-flight. */
+  progress?: React.MutableRefObject<number>
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -1032,6 +1034,7 @@ export function GlassCube({
   interactive = true,
   wheelZoom = true,
   theme = "light",
+  progress,
   className,
   style,
   "aria-label": ariaLabel = "Glass cube lit from inside, above a round pedestal",
@@ -1059,6 +1062,8 @@ export function GlassCube({
   lookRef.current = look
   const options = React.useRef({ autoplay, interactive, wheelZoom })
   options.current = { autoplay, interactive, wheelZoom }
+  const progressRef = React.useRef(progress)
+  progressRef.current = progress
 
   // the renderer and the motion live as long as the component; props reach them through refs
   React.useEffect(() => {
@@ -1195,7 +1200,14 @@ export function GlassCube({
       const quiet = still()
       if (!drag && !pinch) idle += delta
       flight = !quiet && idle >= AUTO_AFTER ? Math.min(1, flight + delta / 1.5) : 0
-      if (flight > 0) {
+      const scroll = progressRef.current
+      if (scroll && !quiet && !drag && !pinch) {
+        // scroll drives the camera: a half turn around the cube, rising a little and pulling back mid-way
+        const p = clamp(scroll.current, 0, 1)
+        target.yaw = p * Math.PI * 1.1
+        target.pitch = clampPitch(-0.3 + 0.24 * p)
+        target.distance = clampDistance(HERO.distance + 2.8 + 3.2 * Math.sin(p * Math.PI))
+      } else if (flight > 0) {
         flightClock += delta
         const w = flight * flight * (3 - 2 * flight)
         const k = 1 - Math.exp(-delta * 1.8 * w)

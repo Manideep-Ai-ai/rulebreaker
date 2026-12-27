@@ -2,14 +2,60 @@
 // The opening numbers come from the newest saved run, never from fixed text.
 import { formatRupees } from './tree.js'
 import { HowStepper } from './HowStepper.jsx'
+import { useEffect, useRef, useState } from 'react'
 import { GlassCube } from './GlassCube.tsx'
 
-// The hero picture beside the text: the owner's glass cube in the brand's blue-to-green light.
-const cube = (
-  <div className="hero-visual">
-    <GlassCube palette="ocean" wheelZoom={false} aria-label="Decorative glass cube lit in blue and green" />
-  </div>
-)
+// How to use it, shown beside the cube. Scrolling lights each step in turn.
+const STEPS = [
+  ['Paste your rules', 'Paste a pricing rulebook, attach a .txt, .md or .pdf, or use the sample shop.'],
+  ['Find gaps', 'An AI customer tries up to 15 legal ways to make you lose money. Python prices every bill.'],
+  ['Approve the fix', 'Read the missing rule, approve the new one, and watch the loss fall to ₹0.'],
+]
+
+/** Scroll through the stage, 0 to 1: drives the cube's camera and which step is lit. */
+function useStageProgress() {
+  const stage = useRef(null)
+  const progress = useRef(0)
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    const update = () => {
+      const el = stage.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      const range = r.height - window.innerHeight
+      // tall sticky stage on desktop; on phones the stage simply passes through the screen
+      const p = range > 80 ? -r.top / range : (window.innerHeight - r.top) / (window.innerHeight + r.height)
+      progress.current = Math.min(1, Math.max(0, p))
+      setStep(Math.min(STEPS.length - 1, Math.floor(progress.current * STEPS.length)))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+  return { stage, progress, step }
+}
+
+function HowToUse({ step }) {
+  return (
+    <aside className="stage-steps" aria-labelledby="use-title">
+      <h2 id="use-title" className="area-label">How to use it</h2>
+      <ol>
+        {STEPS.map(([name, line], i) => (
+          <li key={name} className={i === step ? 'is-lit' : undefined}>
+            <span className="step-num" aria-hidden="true">{i + 1}</span>
+            <strong>{name}</strong>
+            <p>{line}</p>
+          </li>
+        ))}
+      </ol>
+      <a className="stage-link" href="#/test">Test your rules →</a>
+    </aside>
+  )
+}
 
 const winnerOf = (tries) => tries.find((t) => t.status === 'gap_found')
 
@@ -59,39 +105,40 @@ export function findingLabel(run) {
  * @param {{ run: object|null }} props
  */
 export function Hero({ run }) {
+  const { stage, progress, step } = useStageProgress()
   const winner = run && winnerOf(run.tries)
   const pitch = 'RuleBreaker finds the gaps in pricing rules before a customer does.'
-  if (!winner) {
-    return (
-      <header className="hero hero-split">
-        <div className="hero-text">
-          <h1 className="hero-title">{pitch}</h1>
-          <a className="btn primary" href="#/test">Test your rules</a>
-        </div>
-        {cube}
-      </header>
-    )
-  }
-  const found = run.baseline?.found_at
+  const found = run?.baseline?.found_at
   return (
-    <header className="hero hero-split">
-      <div className="hero-text">
-      <p className="finding-id">{findingLabel(run)}</p>
-      <h1 className="hero-title">
-        <span className="finding-amount">{formatRupees(winner.money_lost)}</span>
-        <span className="finding-line">leaked from a rulebook that broke no rules.</span>
-      </h1>
-      {run.missing_rule && <p className="finding-missing">Missing rule: {run.missing_rule.replace(/\.$/, '')}.</p>}
-      <p className="finding-meta">
-        The agent found it at try {winner.id}.{' '}
-        {found ? `Random guessing found one at try ${found} of ${run.baseline.tries}.` : `Random guessing found none in ${run.baseline.tries} tries.`}
-      </p>
-      <div className="hero-foot">
-        <a className="btn primary" href="#/run">See the evidence</a>
-        <p className="hero-pitch">{pitch}</p>
+    <header className="stage" ref={stage}>
+      <div className="stage-frame">
+        <GlassCube
+          className="stage-cube" palette="ocean" wheelZoom={false} interactive={false} progress={progress}
+          aria-label="Decorative glass cube lit in blue and green; scrolling turns the camera around it"
+        />
+        <div className="stage-text">
+          {winner ? <>
+            <p className="finding-id">{findingLabel(run)}</p>
+            <h1 className="hero-title">
+              <span className="finding-amount">{formatRupees(winner.money_lost)}</span>
+              <span className="finding-line">leaked from a rulebook that broke no rules.</span>
+            </h1>
+            {run.missing_rule && <p className="finding-missing">Missing rule: {run.missing_rule.replace(/\.$/, '')}.</p>}
+            <p className="finding-meta">
+              The agent found it at try {winner.id}.{' '}
+              {found ? `Random guessing found one at try ${found} of ${run.baseline.tries}.` : `Random guessing found none in ${run.baseline.tries} tries.`}
+            </p>
+            <div className="hero-foot">
+              <a className="btn primary" href="#/run">See the evidence</a>
+            </div>
+            <p className="hero-pitch">{pitch}</p>
+          </> : <>
+            <h1 className="hero-title">{pitch}</h1>
+            <div className="hero-foot"><a className="btn primary" href="#/test">Test your rules</a></div>
+          </>}
+        </div>
+        <HowToUse step={step} />
       </div>
-      </div>
-      {cube}
     </header>
   )
 }
