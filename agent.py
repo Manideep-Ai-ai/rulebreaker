@@ -33,7 +33,8 @@ log = logging.getLogger("rulebreaker.agent")
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash")  # used only when MODEL stays busy
 # The models a visitor may pick on the page: only the ones this server is set up for.
-MODELS = list(dict.fromkeys(m for m in (MODEL, FALLBACK_MODEL) if m))
+# GEMINI_MODELS (comma-separated) adds more; the main and fallback models are always first.
+MODELS = list(dict.fromkeys(m.strip() for m in (MODEL, FALLBACK_MODEL, *os.getenv("GEMINI_MODELS", "").split(",")) if m.strip()))
 EFFORT_TRIES = {"Low": 5, "Medium": 10, "Max": MAX_TRIES}  # effort on the page = how many tries the agent gets
 CHOSEN_MODEL: contextvars.ContextVar[str | None] = contextvars.ContextVar("chosen_model", default=None)
 APP = "rulebreaker"
@@ -49,6 +50,10 @@ MOVE_SHAPE = re.compile(r"place_order \d{1,10}|return_items \d{1,10}|claim_benef
 
 class BadAnswer(RuntimeError):
     """Gemini answered, but not in the shape we asked for."""
+
+
+class NothingToTest(BadAnswer):
+    """The rulebook was read, but none of its rules fit the simulator."""
 
 
 class Plan(BaseModel):
@@ -79,9 +84,13 @@ reader = LlmAgent(
     instruction=(
         "You turn a shop's pricing rulebook into JSON. For each discount or free extra, give a snake_case key, "
         "a short name that includes its size, the percent of list price (0 if none), the rupee value the shop "
-        "pays for it (0 if none), and the minimum order needed (0 if none). If the document does not say what "
-        "goods cost the shop, use 80 and say so in 'unclear'. If returns are not mentioned, use 0 days. Put any "
-        "rule you cannot express this way in 'unclear'. " + UNTRUSTED
+        "pays for it (0 if none), and the minimum order needed (0 if none). If the document gives the "
+        "shop's margin on list price instead of its cost, the cost is 100 minus that margin (margin 25 means cost 75). If it "
+        "says neither, use 80 and say so in 'unclear'. If returns are not mentioned, use 0 days. Put any "
+        "rule you cannot express this way in 'unclear'. Offers for a kind of customer, payment or season (new customer, "
+        "advance payment, year-end, festival) are normal benefits: always include them. But a rule limited to certain hours or "
+        "weekdays, to one product, to a number of items, or paid in points goes only in 'unclear', never in benefits, because "
+        "it would be tested as if it always applied. If no rule fits, return an empty benefits list. " + UNTRUSTED
     ),
 )
 
@@ -171,7 +180,10 @@ async def read_rulebook(text: str, pdf: bytes | None) -> ShopIn:
     parts = [types.Part(text=f"Rulebook:\n{text}" if text else "Rulebook is the attached document.")]
     if pdf:
         parts.append(types.Part.from_bytes(data=pdf, mime_type="application/pdf"))
-    return await _ask(reader, parts, ShopIn)
+    shop_in = await _ask(reader, parts, ShopIn)
+    if not shop_in.benefits:
+        raise NothingToTest("no testable benefits")
+    return shop_in
 
 
 def _lesson(plan: Plan, bill: dict) -> str:

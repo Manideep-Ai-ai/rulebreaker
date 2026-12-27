@@ -69,5 +69,18 @@ class Fixes(unittest.TestCase):
             simulate(BIG, fix="magic")
 
 
+class NoReturnsShop(unittest.TestCase):
+    """Found by evals/hard_cases.py: a shop with return_days 0 still accepted returns."""
+
+    def test_a_shop_that_takes_no_returns_rejects_return_items(self):
+        from dataclasses import replace
+        from simulator import DEFAULT_SHOP
+        shop = replace(DEFAULT_SHOP, return_days=0)
+        r = simulate(RETURN, shop=shop)
+        self.assertEqual(r["status"], "rejected")
+        self.assertIn("returns", r["reason"].lower())
+        self.assertEqual(simulate(BIG, shop=shop)["status"], "no_gap")
+
+
 if __name__ == "__main__":
     unittest.main()

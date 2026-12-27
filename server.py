@@ -192,6 +192,8 @@ async def _attack_stream(body: AttackRequest, pdf: bytes | None):
 
 
 def _friendly(err: Exception) -> str:
+    if isinstance(err, agent.NothingToTest):
+        return "None of these rules can be tested yet. Add a percent off, a rupee value or a minimum order."
     if isinstance(err, agent.BadAnswer):
         return "Gemini's answer did not fit the rulebook format. Try again, or simplify the rules."
     if isinstance(err, TimeoutError):
@@ -204,7 +206,7 @@ def _friendly(err: Exception) -> str:
     if "429" in text or "quota" in text or "resource_exhausted" in text:
         return "Gemini's quota is used up for now. Wait a minute and try again."
     if "not found" in text and "model" in text:
-        return f"Gemini does not know the model '{agent.MODEL}'. Set GEMINI_MODEL in .env, for example gemini-3.5-flash."
+        return "Gemini does not know that model. Pick another one, or check the model names in .env."
     return "The attack stopped before it finished. Try again."
 
 

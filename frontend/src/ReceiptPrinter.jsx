@@ -148,7 +148,7 @@ export default function ReceiptPrinter({ shop, draft, onDraft, onPrint, onLanded
 
       <div className="paper-well">
         {bill && !torn && <Receipt key={billId} bill={bill} onLanded={() => land(bill)} onTear={() => setTorn(true)} />}
-        {torn && <p className="torn-note">Bill torn off. Press Print bill for a new one.</p>}
+        {torn && <p className="torn-note">Bill torn off.</p>}
       </div>
 
       {children /* Approve and Replay sit under the printer */}

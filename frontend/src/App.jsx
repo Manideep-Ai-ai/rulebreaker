@@ -323,10 +323,9 @@ export default function App() {
                 <button type="button" className="btn primary" onClick={approve} disabled={busy || s.phase !== 'gap' || !run?.fix || s.replaying}>
                   Approve the fix
                 </button>
-                <button type="button" className="btn next" onClick={replay} disabled={s.phase !== 'fixed'} aria-describedby={s.phase !== 'fixed' ? 'replay-hint' : undefined}>
+                <button type="button" className="btn next" onClick={replay} disabled={s.phase !== 'fixed'}>
                   Replay with new rule
                 </button>
-                {s.phase !== 'fixed' && <p id="replay-hint" className="actions-hint">Replay is available after you approve the fix.</p>}
               </div>
             </ReceiptPrinter>
           )}
@@ -339,12 +338,12 @@ export default function App() {
       <section className="own" aria-labelledby="own-title" hidden={page !== 'test'}>
         <div className="own-inner">
           <h1 id="own-title" className="own-title">Find the gap before a customer does.</h1>
-          <p className="own-lede">Paste a pricing rulebook or attach a .txt, .md or .pdf. Gemini reads it, then plays a clever customer for 5, 10 or 15 tries. Python works out every rupee. You watch it happen on The run.</p>
+          <p className="own-lede">Paste a pricing rulebook or attach a .txt, .md or .pdf. An AI customer tries to break it; Python checks every rupee.</p>
           <Composer
             onSubmit={attack} busy={busy} offReason={offReason} sampleText={status?.sample_rulebook ?? ''}
             models={status?.models ?? []} efforts={status?.efforts ?? {}}
           />
-          <p className="own-shapes">Rules it can test: a percent off · a rupee value · a minimum order · a cost share · return days. Anything else is shown as “Not tested”.</p>
+          <p className="own-shapes">Tests: percent off · rupee value · minimum order · cost share · return days. Anything else is marked “Not tested”.</p>
         </div>
       </section>
 

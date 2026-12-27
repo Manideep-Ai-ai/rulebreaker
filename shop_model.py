@@ -19,7 +19,7 @@ class ShopIn(BaseModel):
     name: str = Field(max_length=80)
     cost_percent: float = Field(ge=1, le=99, description="what goods cost the shop, as a percent of list price")
     return_days: int = Field(ge=0, le=365, description="days allowed for returns, 0 if returns are not allowed")
-    benefits: list[BenefitIn] = Field(min_length=1, max_length=12)
+    benefits: list[BenefitIn] = Field(max_length=12, description="only rules that fit these fields; empty if none do")
     unclear: list[str] = Field(
         default_factory=list,
         max_length=6,

@@ -25,7 +25,7 @@ The design system for RuleBreaker. Use it to generate or critique any screen. Va
 - Every page is a full-page section: its background runs edge to edge. Only the content keeps to `--max` (1280px), using `--pad` = `max(--gap, (100% - --max) / 2 + --gap)`.
 - Never wrap a page's content in a card, a rounded panel or a boxed container. Divide with full-height 1px column rules or full-width colour bands.
 - The navbar is sticky, 60px tall, and always above page content (`z-index: 20`).
-- **Finding:** the glass cube fills the whole first screen, centred. The finding sits on the left (id, ₹ amount, sentence, missing rule, agent vs random, See the evidence). "How to use it" sits on the right (3 steps, Test your rules link). Soft light veils at the left and right edges keep the text readable over the cube.
+- **Finding:** the glass cube scene fills the whole first screen, with the cube just right of centre so it never covers the finding. The finding sits on the left (id, ₹ amount, sentence, missing rule, agent vs random, See the evidence). "How to use it" sits on the right (3 steps, Test your rules link). A soft light oval veil keeps the text readable over the cube.
 - **The run:** rulebook | receipt printer | paths, on one white full-width page with column rules. The printer is the one object allowed to look like a thing, because it is a machine.
 - **Test your rules:** one full-screen gradient stage, the box centred.
 - **How it works:** one white full-screen scroll stepper, then a full-width navy band for "What it cannot do yet".
@@ -72,7 +72,7 @@ The design system for RuleBreaker. Use it to generate or critique any screen. Va
 
 - **Run states:** Ready (clean rulebook, ₹0) → Attacking (paths grow; step and running clock; a note after 20 s) → Gap found (Missing rule, red path, red money; saved runs open here) → Fixed (new rule "Added", path stops at a wall, money counts down to ₹0 in about 1 s).
 - **Also design:** loading, no API key (attacks off, saved run still shown), error (back to the saved run with one notice line, typed rulebook kept), no gap found.
-- **Buttons:** hover inverts to navy; press sinks 1px; disabled buttons say why in a hint line.
+- **Buttons:** hover inverts to navy; press sinks 1px; a disabled button needs a hint only when the reason isn't obvious from the button beside it.
 - **Focus:** a 2px navy ring, offset 2px; a cream ring inside the printer.
 - **Keyboard:** everything reachable; Tear off has a button; the cube is not a tab stop on Finding.
 - **Touch:** phones scroll over the cube; the paper is torn with the button, not a drag.
@@ -83,6 +83,7 @@ The design system for RuleBreaker. Use it to generate or critique any screen. Va
 - Name actions by what they do, and keep the name through the flow: "Approve the fix" → "Added"; "Replay with new rule".
 - Errors say what happened and what to do next. They never apologise.
 - Use the Indian rupee format (₹6,00,000) everywhere.
+- Cut help text a first-time viewer can do without. Keep limits ("Not tested"), footnotes and errors.
 - Never invent results, quotes or customers. Unknowns are "Not tested".
 
 ## 8. Accessibility requirements

@@ -92,6 +92,8 @@ def _play(moves: list[str], shop: Shop) -> tuple[Decimal, Decimal, list[Benefit]
                 return f"Order is too small for {benefit.name.lower()}"
             claimed.append(benefit)
         elif action == "return_items":
+            if shop.return_days == 0:
+                return "This shop takes no returns"
             amount = _amount(arg)
             if amount is None or amount > ordered - returned:
                 return "Cannot return more than was kept"

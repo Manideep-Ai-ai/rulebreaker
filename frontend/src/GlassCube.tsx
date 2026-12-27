@@ -1206,7 +1206,7 @@ export function GlassCube({
         const p = clamp(scroll.current, 0, 1)
         target.yaw = p * Math.PI * 1.1
         target.pitch = clampPitch(-0.3 + 0.24 * p)
-        target.distance = clampDistance(HERO.distance + 2.8 + 3.2 * Math.sin(p * Math.PI))
+        target.distance = clampDistance(HERO.distance + 5.2 + 2.4 * Math.sin(p * Math.PI))
       } else if (flight > 0) {
         flightClock += delta
         const w = flight * flight * (3 - 2 * flight)

@@ -108,6 +108,8 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
 
 - Full-page redesign (owner asked 2026-12-27): no page is boxed any more. Finding is a 210svh scroll stage: the glass cube fills the frame (sticky, edge to edge), the finding on the left, "How to use it" (3 steps) on the right; scroll drives the cube camera through a new `progress` prop in `GlassCube.tsx` and lights the steps. The run, Test and How are full-width sections (`--pad` keeps content to 1280px). DESIGN.md rewritten as a 14-section design system. Checked in Chrome on desktop and in 390px frames: no sideways scroll, no console errors. Not checked: real reduced-motion setting.
 
+- Test and hardening pass (owner asked 2026-12-27): `test_security.py` (39 Python tests in all) and `evals/hard_cases.py` (11 hard cases on real Gemini, 3 at a time; all pass on 3.5-flash-lite and 3.1-flash-lite; run one model at a time or the shared fallback hits its rate limit). Fixed: returns accepted when `return_days` is 0; time/product/quantity rules played as always-on; the reader may now return no benefits (`NothingToTest`, plain message). `GEMINI_MODELS` adds models to the picker. Rerun the evals after any prompt change: one wording broke the sample shop. Page: `.own[hidden]` needs its own `display: none`, or the Test page shows on every page; cube moved right and back; help text trimmed.
+
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.

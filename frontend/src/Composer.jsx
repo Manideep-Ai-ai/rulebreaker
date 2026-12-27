@@ -211,9 +211,7 @@ export default function Composer({ onSubmit, busy, offReason, sampleText, models
       </form>
 
       <div className="composer-foot">
-        {!text && !file
-          ? <button type="button" className="link-btn" onClick={useSample} disabled={busy || !sampleText}>Use the sample shop</button>
-          : <span>Enter to send · Shift + Enter for a new line</span>}
+        {!text && !file && <button type="button" className="link-btn" onClick={useSample} disabled={busy || !sampleText}>Use the sample shop</button>}
         {(problem || offReason) && <p className="composer-note" role="alert">{problem || offReason}</p>}
       </div>
     </div>
