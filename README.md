@@ -30,13 +30,14 @@ Optional settings in `.env`:
 | `GEMINI_MODEL` | `gemini-3.8-flash` | The model for all three AI steps |
 | `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash` | Used only when the main model stays busy |
 | `ATTACKS_PER_HOUR` | `5` | New attacks allowed per visitor per hour |
+| `SAVE_RUNS` | off | `1` keeps each new run in `runs/`, where every visitor can see it. Use it on your own computer only. On a public server, leave it off: a visitor's rulebook then stays in their browser. |
 
 ## Using it
 
 The page opens on the newest saved run, at the moment the gap was found.
 
 1. **The run:** the rulebook on the left (with the **Missing rule**), the paths tried in the middle (the winning path is red), and the money lost with the bill that proves it on the right.
-2. **Fix the rule** approves the suggested rule. The rule joins the rulebook, the path stops at a wall, and the money lost counts down to ₹0.
+2. **Approve the fix** adds the suggested rule, on your page only: it never changes a saved run. The rule joins the rulebook, the path stops at a wall, and the money lost counts down to ₹0.
 3. **Replay with new rule** runs every try again on the new rulebook. Python does this without new AI calls.
 4. **Try your own bill** (under the bill) lets you type any order, benefits and return, and see the bill.
 5. **Test your own rules:** paste rules, attach a file, or press **Use the sample shop**, then **Find gaps** (or Ctrl/Cmd + Enter). The board stays on screen while Gemini works. If it fails, the last real run comes back.
@@ -85,9 +86,9 @@ The page opens on the newest saved run, at the moment the gap was found.
 | `server.py` | The web server. Serves the page and the API: status, saved runs, bills, attacks (streamed live) and fix approval. Enforces the attack limit and saves runs. |
 | `test_simulator.py`, `test_server.py` | The checks: the brief's five numbers, the API, the fix replay, retries, the fallback model and the schema conversion. Run with `.venv/bin/python -m unittest`. |
 | `requirements.txt` | The Python packages, with exact versions. |
-| `runs/` | Saved real runs, one JSON file each. The page opens the newest one. |
+| `runs/` | Saved real runs, one JSON file each, listed to every visitor. The page opens the newest one. Only runs made with `SAVE_RUNS=1` land here. |
 | `sample-run.json` | The original hand-made run from Phase 1. The page no longer uses it; only a page test reads it. |
-| `frontend/src/App.jsx` | The page's brain: loads status and runs, streams an attack, approves and replays fixes. |
+| `frontend/src/App.jsx` | The page's brain: loads status and runs, streams an attack, approves (on the page only) and replays fixes. |
 | `frontend/src/Site.jsx` | The page around the tool: navbar, opening section (with the newest real finding), how it works, and footer. |
 | `frontend/src/Composer.jsx` | The box where you paste or attach a rulebook, then press Find gaps. |
 | `frontend/src/Rulebook.jsx` | The rulebook panel on the left: the rules, the missing rule after a gap, and the new rule after a fix. |
@@ -97,7 +98,7 @@ The page opens on the newest saved run, at the moment the gap was found.
 | `frontend/src/api.js` | The calls from the page to the server. |
 | `frontend/src/styles.css` | All the styling: cool grey page, white panels, navy text, green buttons, red only for money lost. |
 | `Dockerfile` | Builds the page, then a small Python image that serves it on port 8000 as a non-root user. |
-| `docker-compose.yml` | The one-command launch. Reads `.env` if it exists and keeps new runs in `runs/`. |
+| `docker-compose.yml` | The one-command launch. Reads `.env` if it exists; with `SAVE_RUNS=1` in it, new runs are kept in `runs/`. |
 | `.env.example` | A blank copy of the settings file. Copy it to `.env` and add a key. |
 | `PROJECT_BRIEF.md`, `DESIGN.md` | The plan and the design rules this was built from. |
 | `CLAUDE.md` | Project notes for the AI coding assistant: status, decisions and next steps. |

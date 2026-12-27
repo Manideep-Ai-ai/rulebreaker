@@ -29,16 +29,6 @@ export async function simulateBill(moves, { fix = null, shop = null } = {}) {
   return res.json()
 }
 
-export async function approveFix(runId) {
-  const res = await fetch('/api/fix', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ run_id: runId }),
-  })
-  if (!res.ok) throw new Error(await errorText(res))
-  return res.json()
-}
-
 /**
  * Starts an attack and calls onEvent for each line the server streams:
  * {type:'reading'} {type:'rules', shop} {type:'try', try} {type:'done', run} {type:'error', message}

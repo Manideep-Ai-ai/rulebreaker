@@ -167,3 +167,36 @@ class MoveShape(unittest.TestCase):
         for bad in ["claim_benefit", "claim_benefit __proto__", "drop_table x", "place_order 1e9"]:
             with self.assertRaises(Exception):
                 Plan(idea="x", moves=[bad])
+
+
+class VisitorRunsArePrivate(unittest.TestCase):
+    """A visitor's rulebook is never written to runs/ (which every visitor's list reads) unless SAVE_RUNS=1."""
+
+    def _attack(self, save: bool, folder):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        async def read(text, pdf):
+            return DEFAULT_SHOP_IN
+
+        async def no_gap(shop_in):
+            yield {"type": "try", "try": {"id": 1, "moves": ["place_order 1000"], "status": "no_gap",
+                                          "money_lost": 0, "note": "", "idea": ""}}
+
+        with mock.patch("server.has_key", return_value=True), mock.patch("server.RUNS", Path(folder)), \
+                mock.patch("server.SAVE_RUNS", save), mock.patch("agent.read_rulebook", read), \
+                mock.patch("agent.attack", no_gap):
+            lines = client.post("/api/attack", json={"text": "my secret prices"}).text.splitlines()
+        self.assertEqual(json.loads(lines[-1])["type"], "done")
+        return list(Path(folder).glob("*.json"))
+
+    def test_not_saved_by_default_and_saved_when_asked(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self._attack(False, d), [])
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(len(self._attack(True, d)), 1)
+
+    def test_no_endpoint_changes_a_saved_run(self):
+        self.assertIn(client.post("/api/fix", json={"run_id": "408adf46f1e7"}).status_code, (404, 405))

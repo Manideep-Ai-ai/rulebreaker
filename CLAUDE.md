@@ -43,7 +43,7 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
   - explainer: plain-English explanation, the missing rule, and its pick from `FIXES`.
 - `fixer.py`: `choose_fix` replays the gap moves and the honest orders (each benefit at its minimum) under each fix. It accepts a fix only if it blocks every gap and leaves honest profits unchanged. The agent's pick is tried first; if the replay fails, Python's choice wins.
 - `baseline.py`: random moves, the same 15 tries, seeded. The page always shows the random result next to the agent's.
-- `server.py`: `/api/status`, `/api/runs`, `/api/simulate`, `/api/attack` (streams NDJSON: reading, rules, try, done or error), `/api/fix`. Runs are saved to `runs/<id>.json`. `/api/attack` is limited to `ATTACKS_PER_HOUR` per IP (default 5, in memory) and returns 503 without a key. `.env` is re-read on each key check, so pasting a key needs no restart.
+- `server.py`: `/api/status`, `/api/runs`, `/api/simulate`, `/api/attack` (streams NDJSON: reading, rules, try, done or error). Runs are saved to `runs/<id>.json` only when `SAVE_RUNS=1` (the owner's `.env` has it; a live server must not). There is no `/api/fix`: approving a fix happens on the page only. `/api/attack` is limited to `ATTACKS_PER_HOUR` per IP (default 5, in memory) and returns 503 without a key. `.env` is re-read on each key check, so pasting a key needs no restart.
 - `frontend/src/Composer.jsx`: chat-style rulebook input (paste, attach, send). Rebuilt in CSS from 21st.dev "AI chat input" by @jahed, without the model picker, effort switch or microphone.
 - `frontend/src/ReceiptPrinter.jsx`: bill printer (from 21st.dev "Receipt Printer" by @emiralbayrak038). Its benefit choices come from the attacked shop.
 - `frontend/src/App.jsx`: boot (status, then the latest saved run), stream, fix, replay. `api.js` holds the fetch helpers.
@@ -89,8 +89,9 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
   - The agent's plan for the winning try shows under the paths.
   - Phone nav keeps all 3 links (short labels).
   - Repo: github.com/Manideep-Ai-ai/rulebreaker (public).
+- Visitor runs are private (owner said yes, 2026-12-27, after a security review). Runs are not saved unless SAVE_RUNS=1; approval is page-only; /api/runs is sorted by `created`. Also: agent moves are checked against a fixed shape (refused = rejected try), and raw Gemini answers stay out of logs.
 
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.
-- Phase 5 left: put the code on GitHub (no `.env`), deploy a live link with ATTACKS_PER_HOUR set, test `git clone` + `docker compose up --build` on a second computer, then add the links to the README.
+- Phase 5 left: deploy a live link with ATTACKS_PER_HOUR set, test `git clone` + `docker compose up --build` on a second computer, then add the links to the README.

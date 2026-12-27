@@ -4,7 +4,7 @@ import PathTree from './PathTree.jsx'
 import ReceiptPrinter, { movesToDraft } from './ReceiptPrinter.jsx'
 import { Nav, Hero, HowItWorks, Footer, findingLabel } from './Site.jsx'
 import Composer from './Composer.jsx'
-import { approveFix, fileToBase64, getRuns, getStatus, simulateBill, streamAttack } from './api.js'
+import { fileToBase64, getRuns, getStatus, simulateBill, streamAttack } from './api.js'
 import { formatRupees } from './tree.js'
 
 // One step per try: 0.4 s to draw it, then a short hold so each outcome can be read.
@@ -188,16 +188,12 @@ export default function App() {
     }
   }
 
-  const approve = async () => {
-    try {
-      const saved = await approveFix(run.id)
-      setRun(saved)
-      setRuns((list) => list.map((r) => (r.id === saved.id ? saved : r)))
-      setS((x) => ({ ...x, phase: 'fixed', tries: triesAfterFix(saved), ruleAdded: true }))
-      printTry(winnerOf(saved.tries).moves, saved.fix, saved.shop)
-    } catch (err) {
-      setS((x) => ({ ...x, phase: 'error', error: err.message }))
-    }
+  // Approval lives on this page only: no visitor can change a saved run for anyone else.
+  const approve = () => {
+    const approved = { ...run, approved: true }
+    setRun(approved)
+    setS((x) => ({ ...x, phase: 'fixed', tries: triesAfterFix(approved), ruleAdded: true }))
+    printTry(winnerOf(approved.tries).moves, approved.fix, approved.shop)
   }
 
   // Attack again: Python replays every path of this run on the fixed rulebook. No AI involved.

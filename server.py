@@ -4,7 +4,6 @@ GET  /api/status    is a key set, which model, the sample rulebook
 GET  /api/runs      saved real runs, newest first
 POST /api/simulate  one bill from Python (no AI)
 POST /api/attack    read a rulebook, attack it, stream each try as one JSON line
-POST /api/fix       approve the suggested rule for a saved run
 """
 import base64
 import binascii
@@ -40,6 +39,9 @@ RUNS = ROOT / "runs"
 MAX_TEXT = 20_000
 MAX_PDF_BYTES = 2 * 1024 * 1024
 ATTACKS_PER_HOUR = int(os.getenv("ATTACKS_PER_HOUR", "5"))
+# Off by default: a visitor's rulebook stays in their own browser and is never listed to others.
+# Set SAVE_RUNS=1 on your own computer to keep your runs in runs/ (that folder is what the page lists).
+SAVE_RUNS = os.getenv("SAVE_RUNS", "").strip() == "1"
 
 app = FastAPI(title="RuleBreaker")
 _recent: dict[str, deque] = defaultdict(deque)
@@ -74,10 +76,6 @@ class AttackRequest(BaseModel):
     pdf_base64: str | None = Field(default=None, max_length=MAX_PDF_BYTES * 4 // 3 + 8)
 
 
-class FixRequest(BaseModel):
-    run_id: str = Field(pattern=r"^[a-f0-9]{12}$")
-
-
 @app.get("/api/status")
 def status() -> dict:
     return {"has_key": has_key(), "model": agent.MODEL, "max_tries": agent.MAX_TRIES,
@@ -86,8 +84,8 @@ def status() -> dict:
 
 @app.get("/api/runs")
 def runs() -> list[dict]:
-    files = sorted(RUNS.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:20]
-    return [json.loads(p.read_text()) for p in files]
+    saved = [json.loads(p.read_text()) for p in RUNS.glob("*.json")]
+    return sorted(saved, key=lambda r: r.get("created", ""), reverse=True)[:20]
 
 
 @app.post("/api/simulate")
@@ -164,11 +162,12 @@ async def _attack_stream(body: AttackRequest, pdf: bytes | None):
                     fix=fix["fix"], suggested_rule=FIXES[fix["fix"]], replay=fix,
                     after_fix={"replayed_try": winner["id"], "status": "blocked", "money_lost": 0},
                 )
-        try:
-            RUNS.mkdir(exist_ok=True)
-            (RUNS / f"{run_id}.json").write_text(json.dumps(_plain(run), indent=2))
-        except OSError:
-            log.exception("could not save run %s; it is still shown on the page", run_id)
+        if SAVE_RUNS:
+            try:
+                RUNS.mkdir(exist_ok=True)
+                (RUNS / f"{run_id}.json").write_text(json.dumps(_plain(run), indent=2))
+            except OSError:
+                log.exception("could not save run %s; it is still shown on the page", run_id)
         yield _line({"type": "done", "run": run})
     except Exception as err:
         log.exception("attack %s failed", run_id)
@@ -201,19 +200,6 @@ async def attack_route(body: AttackRequest, request: Request):
     pdf = _pdf(body)
     _limit(request)
     return StreamingResponse(_attack_stream(body, pdf), media_type="application/x-ndjson")
-
-
-@app.post("/api/fix")
-def approve_fix(body: FixRequest) -> dict:
-    path = RUNS / f"{body.run_id}.json"
-    if not path.exists():
-        raise HTTPException(404, "That run is not saved on this server.")
-    run = json.loads(path.read_text())
-    if not run.get("fix"):
-        raise HTTPException(409, "This run has no rule to approve.")
-    run = {**run, "approved": True, "approved_at": datetime.now(timezone.utc).isoformat()}
-    path.write_text(json.dumps(run, indent=2))
-    return run
 
 
 # Serves the built page on the same address (port 8000). Mounted last so /api wins.
