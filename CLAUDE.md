@@ -91,6 +91,8 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
   - Repo: github.com/Manideep-Ai-ai/rulebreaker (public).
 - Visitor runs are private (owner said yes, 2026-12-27, after a security review). Runs are not saved unless SAVE_RUNS=1; approval is page-only; /api/runs is sorted by `created`. Also: agent moves are checked against a fixed shape (refused = rejected try), and raw Gemini answers stay out of logs.
 
+- Separate pages (owner asked 2026-12-27): the nav switches pages by address (`#/`, `#/test`, `#/how`), with no router library. `pageFromHash` in `Site.jsx`. Each page opens at its top, focus moves to `<main id="content">`, and the tab title changes. The Test page stays mounted while hidden, so a failed run keeps the typed rulebook. Checked in Chrome: switching pages, a failed run (fake 429), and a 390px phone.
+
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.

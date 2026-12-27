@@ -89,7 +89,7 @@ The page opens on the newest saved run, at the moment the gap was found.
 | `runs/` | Saved real runs, one JSON file each, listed to every visitor. The page opens the newest one. Only runs made with `SAVE_RUNS=1` land here. |
 | `sample-run.json` | The original hand-made run from Phase 1. The page no longer uses it; only a page test reads it. |
 | `frontend/src/App.jsx` | The page's brain: loads status and runs, streams an attack, approves (on the page only) and replays fixes. |
-| `frontend/src/Site.jsx` | The page around the tool: navbar, opening section (with the newest real finding), how it works, and footer. |
+| `frontend/src/Site.jsx` | The parts around the tool: navbar, the three pages' addresses (`#/` Finding, `#/test`, `#/how`), opening section (with the newest real finding), how it works, and footer. |
 | `frontend/src/Composer.jsx` | The box where you paste or attach a rulebook, then press Find gaps. |
 | `frontend/src/Rulebook.jsx` | The rulebook panel on the left: the rules, the missing rule after a gap, and the new rule after a fix. |
 | `frontend/src/PathTree.jsx` | The branching paths in the middle, drawn from the run's tries. |

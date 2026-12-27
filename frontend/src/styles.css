@@ -342,3 +342,8 @@ a { color: inherit; }
 .receipt { font-family: var(--mono); }
 .path-idea { margin-top: 12px; max-width: 60ch; font-size: var(--fs-sm); line-height: 1.5; }
 .path-idea span { font-weight: 700; }
+
+/* ---------- One page per nav link ---------- */
+#content { outline: none; min-height: 60vh; }
+.nav-links a[aria-current='page'] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.own, .how { padding-top: clamp(40px, 6vw, 72px); }

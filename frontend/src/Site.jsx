@@ -4,14 +4,33 @@ import { formatRupees } from './tree.js'
 
 const winnerOf = (tries) => tries.find((t) => t.status === 'gap_found')
 
-export function Nav() {
+// One page per nav link, chosen by the address: #/ (finding), #/test, #/how. No router needed.
+export const PAGES = {
+  finding: { hash: '#/', title: 'RuleBreaker · Finding' },
+  test: { hash: '#/test', title: 'RuleBreaker · Test your rules' },
+  how: { hash: '#/how', title: 'RuleBreaker · How it works' },
+}
+
+/** The page an address asks for, or null for a plain in-page anchor like #run. */
+export function pageFromHash(hash) {
+  if (hash === '' || hash === '#' || hash === '#/') return 'finding'
+  const hit = Object.entries(PAGES).find(([, p]) => p.hash === hash)
+  return hit ? hit[0] : hash.startsWith('#/') ? 'finding' : null
+}
+
+export function Nav({ page }) {
+  const link = (name, long, short) => (
+    <a href={PAGES[name].hash} aria-current={page === name ? 'page' : undefined}>
+      {short ? <><span className="long">{long}</span><span className="short">{short}</span></> : long}
+    </a>
+  )
   return (
     <nav className="nav" aria-label="Main">
-      <a className="nav-brand" href="#top">RuleBreaker</a>
+      <a className="nav-brand" href={PAGES.finding.hash}>RuleBreaker</a>
       <ul className="nav-links">
-        <li><a href="#run">Finding</a></li>
-        <li><a href="#own"><span className="long">Test your rules</span><span className="short">Test</span></a></li>
-        <li><a href="#how"><span className="long">How it works</span><span className="short">How</span></a></li>
+        <li>{link('finding', 'Finding')}</li>
+        <li>{link('test', 'Test your rules', 'Test')}</li>
+        <li>{link('how', 'How it works', 'How')}</li>
       </ul>
     </nav>
   )
@@ -33,15 +52,15 @@ export function Hero({ run }) {
   const pitch = 'RuleBreaker finds the gaps in pricing rules before a customer does.'
   if (!winner) {
     return (
-      <header className="hero" id="top">
+      <header className="hero">
         <h1 className="hero-title">{pitch}</h1>
-        <a className="btn primary" href="#own">Test your rules</a>
+        <a className="btn primary" href="#/test">Test your rules</a>
       </header>
     )
   }
   const found = run.baseline?.found_at
   return (
-    <header className="hero" id="top">
+    <header className="hero">
       <p className="finding-id">{findingLabel(run)}</p>
       <h1 className="hero-title">
         <span className="finding-amount">{formatRupees(winner.money_lost)}</span>

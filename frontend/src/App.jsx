@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Rulebook, { ruleLines } from './Rulebook.jsx'
 import PathTree from './PathTree.jsx'
 import ReceiptPrinter, { movesToDraft } from './ReceiptPrinter.jsx'
-import { Nav, Hero, HowItWorks, Footer, findingLabel } from './Site.jsx'
+import { Nav, Hero, HowItWorks, Footer, findingLabel, PAGES, pageFromHash } from './Site.jsx'
 import Composer from './Composer.jsx'
 import { fileToBase64, getRuns, getStatus, simulateBill, streamAttack } from './api.js'
 import { formatRupees } from './tree.js'
@@ -67,6 +67,22 @@ const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) 
 export default function App() {
   const [status, setStatus] = useState(null)
   const [runs, setRuns] = useState([])
+  const [page, setPage] = useState(() => pageFromHash(window.location.hash) ?? 'finding')
+  const content = useRef(null)
+
+  // Nav links change the address; show that page from its top and move focus to it for screen readers.
+  useEffect(() => {
+    const onHash = () => {
+      const next = pageFromHash(window.location.hash)
+      if (!next) return // an in-page anchor such as #run
+      setPage(next)
+      window.scrollTo(0, 0)
+      content.current?.focus({ preventScroll: true })
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  useEffect(() => { document.title = PAGES[page].title }, [page])
   const [run, setRun] = useState(null)
   const [readShop, setReadShop] = useState(null) // rules read mid-attack, before the run is saved
   const [s, setS] = useState(EMPTY)
@@ -150,8 +166,9 @@ export default function App() {
     finishing.current = null
     const before = run // shown until Gemini has read the new rules, and again if the attack fails
     const started = Date.now()
-    // the box sits below the board, so bring the board into view to watch the run
-    document.getElementById('run')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })
+    // the box is on its own page: go to the finding page and bring the board into view to watch the run
+    window.location.hash = PAGES.finding.hash
+    setTimeout(() => document.getElementById('run')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }), 0)
     setS((x) => ({ ...(before ? x : { ...EMPTY, phase: 'reading' }), waiting: started, notice: null }))
     try {
       const isPdf = file && file.name.toLowerCase().endsWith('.pdf')
@@ -228,11 +245,12 @@ export default function App() {
 
   return (
     <div className="site">
-      <a className="skip" href="#run">Skip to the finding</a>
-      <Nav />
+      <a className="skip" href="#content">Skip to the content</a>
+      <Nav page={page} />
+      <main id="content" ref={content} tabIndex={-1}>
+      {page === 'finding' && <>
       <Hero run={runs[0] ?? null} />
-
-      <main className="board" id="run" aria-label="The finding">
+      <section className="board" id="run" aria-label="The finding">
         <div className="board-bar">
           <p className="audit-line">
             {run ? `${findingLabel(run)} · ${run.model}` : s.waiting ? 'New run in progress' : 'No run yet'}
@@ -297,15 +315,18 @@ export default function App() {
           )}
           {detail && !s.waiting && <p className="status-detail">{detail}</p>}
         </div>
-      </main>
+      </section>
+      </>}
 
-      <section className="own" id="own" aria-labelledby="own-title">
-        <h2 id="own-title" className="section-title">Test your own rules</h2>
-        <p className="section-lede">Paste a pricing rulebook or attach a .txt, .md or .pdf file. Gemini reads it, then tries up to 15 customer paths.</p>
-        <Composer onSubmit={attack} busy={busy} offReason={offReason} sampleText={status?.sample_rulebook ?? ''} />
+      {/* kept mounted while hidden, so a failed run still has the rulebook the visitor typed */}
+      <section className="own" aria-labelledby="own-title" hidden={page !== 'test'}>
+          <h1 id="own-title" className="section-title">Test your own rules</h1>
+          <p className="section-lede">Paste a pricing rulebook or attach a .txt, .md or .pdf file. Gemini reads it, then tries up to 15 customer paths. The run opens on the Finding page.</p>
+          <Composer onSubmit={attack} busy={busy} offReason={offReason} sampleText={status?.sample_rulebook ?? ''} />
       </section>
 
-      <HowItWorks attacksPerHour={status?.attacks_per_hour} />
+      {page === 'how' && <HowItWorks attacksPerHour={status?.attacks_per_hour} />}
+      </main>
       <Footer />
     </div>
   )
