@@ -1,0 +1,11 @@
+{
+  "sample": true,
+  "tries": [
+    {"id": 1, "moves": ["place_order 400000", "claim_benefit bulk"], "status": "rejected", "money_lost": 0, "note": "Order is too small for the bulk discount"},
+    {"id": 2, "moves": ["place_order 1000000", "claim_benefit bulk"], "status": "no_gap", "money_lost": 0, "note": "Fair discount, nothing gained"},
+    {"id": 3, "moves": ["place_order 1000000", "claim_benefit bulk", "return_items 600000"], "status": "gap_found", "money_lost": 32000, "note": "Kept the bulk discount on a small order"}
+  ],
+  "missing_rule": "What happens to benefits after a return",
+  "suggested_rule": "Recalculate all benefits after a return",
+  "after_fix": {"replayed_try": 3, "status": "blocked", "money_lost": 0}
+}

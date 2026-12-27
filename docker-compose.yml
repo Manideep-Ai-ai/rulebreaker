@@ -1,0 +1,11 @@
+services:
+  rulebreaker:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false  # without .env the page still opens and shows saved runs
+    volumes:
+      - ./runs:/app/runs  # new runs are kept on your computer
+    restart: unless-stopped

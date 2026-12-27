@@ -1,0 +1,161 @@
+{
+  "id": "408adf46f1e7",
+  "sample": false,
+  "created": "2026-12-27T05:55:33.612106+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "shop": {
+    "name": "Terms of sale",
+    "cost_percent": 80.0,
+    "return_days": 30,
+    "benefits": [
+      {
+        "key": "bulk_discount",
+        "name": "Bulk discount 8%",
+        "percent": 8.0,
+        "flat_value_rupees": 0,
+        "minimum_order_rupees": 500000
+      },
+      {
+        "key": "new_customer",
+        "name": "New customer discount 5%",
+        "percent": 5.0,
+        "flat_value_rupees": 0,
+        "minimum_order_rupees": 0
+      },
+      {
+        "key": "advance_payment",
+        "name": "Advance payment discount 3%",
+        "percent": 3.0,
+        "flat_value_rupees": 0,
+        "minimum_order_rupees": 0
+      },
+      {
+        "key": "year_end_rebate",
+        "name": "Year-end rebate 3%",
+        "percent": 3.0,
+        "flat_value_rupees": 0,
+        "minimum_order_rupees": 0
+      },
+      {
+        "key": "free_transport",
+        "name": "Free transport Rs 15000",
+        "percent": 0.0,
+        "flat_value_rupees": 15000,
+        "minimum_order_rupees": 500000
+      }
+    ],
+    "unclear": [
+      "All discounts are a share of the list price and are added together."
+    ]
+  },
+  "tries": [
+    {
+      "id": 1,
+      "moves": [
+        "place_order 600000",
+        "claim_benefit bulk_discount",
+        "claim_benefit free_transport",
+        "return_items 550000"
+      ],
+      "status": "gap_found",
+      "money_lost": 19000,
+      "note": "Kept a benefit the goods no longer qualify for",
+      "idea": "Place a large order to qualify for bulk benefits and free transport, then return most items to keep the large flat-rate transport value and push shop profit below zero."
+    }
+  ],
+  "baseline": {
+    "found_at": 2,
+    "tries": 15,
+    "seed": 329338,
+    "moves": [
+      "place_order 500000",
+      "claim_benefit advance_payment",
+      "claim_benefit free_transport",
+      "claim_benefit bulk_discount",
+      "claim_benefit new_customer",
+      "claim_benefit year_end_rebate"
+    ]
+  },
+  "approved": true,
+  "missing_rule": "recalculating benefits after a partial return",
+  "explanation": "A customer bought goods to claim bulk discounts and free transport, then returned almost everything. Because discounts stayed fixed, you lost 19000 rupees on the transaction.",
+  "suggested_rule": "Recalculate all benefits after a return",
+  "fix": "recalculate_after_return",
+  "after_fix": {
+    "replayed_try": 1,
+    "status": "blocked",
+    "money_lost": 0
+  },
+  "replay": {
+    "fix": "recalculate_after_return",
+    "attacks": [
+      {
+        "moves": [
+          "place_order 600000",
+          "claim_benefit bulk_discount",
+          "claim_benefit free_transport",
+          "return_items 550000"
+        ],
+        "lost_before": 19000,
+        "lost_after": 0,
+        "profit_before": -9000,
+        "profit_after": 10000
+      }
+    ],
+    "normal": [
+      {
+        "moves": [
+          "place_order 500000",
+          "claim_benefit bulk_discount"
+        ],
+        "lost_before": 0,
+        "lost_after": 0,
+        "profit_before": 60000,
+        "profit_after": 60000
+      },
+      {
+        "moves": [
+          "place_order 100000",
+          "claim_benefit new_customer"
+        ],
+        "lost_before": 0,
+        "lost_after": 0,
+        "profit_before": 15000,
+        "profit_after": 15000
+      },
+      {
+        "moves": [
+          "place_order 100000",
+          "claim_benefit advance_payment"
+        ],
+        "lost_before": 0,
+        "lost_after": 0,
+        "profit_before": 17000,
+        "profit_after": 17000
+      },
+      {
+        "moves": [
+          "place_order 100000",
+          "claim_benefit year_end_rebate"
+        ],
+        "lost_before": 0,
+        "lost_after": 0,
+        "profit_before": 17000,
+        "profit_after": 17000
+      },
+      {
+        "moves": [
+          "place_order 500000",
+          "claim_benefit free_transport"
+        ],
+        "lost_before": 0,
+        "lost_after": 0,
+        "profit_before": 85000,
+        "profit_after": 85000
+      }
+    ],
+    "passes": true,
+    "agent_pick_used": true
+  },
+  "approved_at": "2026-12-27T06:22:00.098466+00:00"
+}
