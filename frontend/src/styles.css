@@ -647,3 +647,5 @@ a { color: inherit; }
 .own[hidden] { display: none; }
 .own-title { text-wrap: balance; }
 .stage :is(.finding-id, .finding-meta, .hero-pitch, .area-label) { color: #3d4a5e; }
+/* an amount never splits from its minus sign */
+.receipt-line > :last-child { white-space: nowrap; }

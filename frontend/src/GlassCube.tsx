@@ -1019,6 +1019,7 @@ function pageIsDark(probe: HTMLElement) {
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 const HERO = { distance: 9.2, look: 1.1 }
+const SCROLL_BACK = 5.2 // how much further back the camera stands when page scroll drives it
 const WHOLE = 17.15
 const FAR = 25
 
@@ -1088,7 +1089,8 @@ export function GlassCube({
     const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
     const clampPitch = (v: number) => clamp(v, -0.6, 0.025)
     const clampDistance = (v: number) => clamp(v, HERO.distance, FAR)
-    const front = { yaw: 0, pitch: -0.3, distance: HERO.distance }
+    // with scroll in charge, start where the scroll does; reduced motion stays there
+    const front = { yaw: 0, pitch: -0.3, distance: HERO.distance + (progressRef.current ? SCROLL_BACK : 0) }
     const pose = { ...front }
     const target = { ...front }
     const orient = new Float32Array(9)
@@ -1206,7 +1208,7 @@ export function GlassCube({
         const p = clamp(scroll.current, 0, 1)
         target.yaw = p * Math.PI * 1.1
         target.pitch = clampPitch(-0.3 + 0.24 * p)
-        target.distance = clampDistance(HERO.distance + 5.2 + 2.4 * Math.sin(p * Math.PI))
+        target.distance = clampDistance(HERO.distance + SCROLL_BACK + 2.4 * Math.sin(p * Math.PI))
       } else if (flight > 0) {
         flightClock += delta
         const w = flight * flight * (3 - 2 * flight)

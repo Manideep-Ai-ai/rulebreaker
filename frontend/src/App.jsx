@@ -52,7 +52,7 @@ function messageFor(s, run, hasKey) {
       return { message: 'New rule added. The same path now stops at a wall.', detail: 'Press Replay with new rule to run every path again on the new rulebook. No AI is used for this.', tone: 'plain' }
     case 'nogap':
       return s.replaying
-        ? { message: `All ${s.tries.length} paths replayed on the new rulebook. Nothing lost.`, tone: 'plain' }
+        ? { message: `${s.tries.length === 1 ? 'The path was' : `All ${s.tries.length} paths were`} replayed on the new rulebook. Nothing lost.`, tone: 'plain' }
         : { message: `No gap found in ${s.tries.length} tries. The rulebook held.`, detail: baselineLine(run), tone: 'plain' }
     default:
       return hasKey

@@ -112,6 +112,8 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
 
 - Receipt tear-off (owner asked 2026-12-27): `tear.js` (maths) and `useTear` in `ReceiptPrinter.jsx`, no animation library. The `.paper` wrapper moves and carries the shadow, because the zig-zag mask on `.receipt` clips shadows. Flick carry is `v*99`, not the audit's `v*499`, which tore on a nudge. Checked in Chrome: real mouse drag, plus scripted flick, re-grab, cancel, touch grip and reduced motion. Not checked on a real phone.
 
+- Reduced motion checked 2026-12-27 in real Chrome with the setting on (`--force-prefers-reduced-motion`): cube still, no running animations on any page, Approve gives ₹0, stepper drawings complete. Phone touch checked with Chrome's touch input at 390px: a swipe on the paper scrolls, the grip tears. Fixed on the way: the still cube stood too close, a bill amount wrapped on phones, "All 1 paths" wording. Still open: a second computer, a physical phone, and the two-minute test with 3 people.
+
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.
