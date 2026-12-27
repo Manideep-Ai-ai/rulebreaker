@@ -48,7 +48,7 @@ The design system for RuleBreaker. Use it to generate or critique any screen. Va
 - **Sizes:** `--fs-xs` 12, `--fs-sm` 13, `--fs-md` 14, `--fs-base` 16, `--fs-lg` 20, `--fs-title` 28, `--fs-hero` clamp(32–52), `--fs-money` clamp(36–48), `--fs-figure` clamp(64–112). Don't add one-off sizes.
 - **Spacing:** `--gap` clamp(16–28px). **Radius:** `--radius` 8px, for controls only (buttons, inputs, chips), never for page containers.
 - **Elevation:** none on pages. Shadows only on the printer, its paper and the Test box.
-- **Motion:** ease-out, no overshoot. Hover 120ms, press 80ms (1px sink; round buttons scale 0.94), menus 150–200ms, the box opens in 200–250ms. Page switches are instant.
+- **Motion:** ease-out, no overshoot. Hover 120ms, press 80ms (1px sink; round buttons scale 0.94), menus 150–200ms, the box opens in 200–250ms. Page switches are instant. The bill is the one dragged object: it follows 1:1, resists past 120px, springs back without a bounce, and a flick tears it (`tear.js`).
 - **3D:** only the glass cube (WebGL 2) is 3D. On Finding, scrolling drives its camera (half a turn, rising, pulling back mid-way) and lights the how-to steps in turn.
 
 ## 5. Component selection and usage rules
@@ -75,7 +75,7 @@ The design system for RuleBreaker. Use it to generate or critique any screen. Va
 - **Buttons:** hover inverts to navy; press sinks 1px; a disabled button needs a hint only when the reason isn't obvious from the button beside it.
 - **Focus:** a 2px navy ring, offset 2px; a cream ring inside the printer.
 - **Keyboard:** everything reachable; Tear off has a button; the cube is not a tab stop on Finding.
-- **Touch:** phones scroll over the cube; the paper is torn with the button, not a drag.
+- **Touch:** phones scroll over the cube; the paper tears from the grip strip at its bottom edge or with the button; the rest of it scrolls the page.
 
 ## 7. Content and microcopy guidance
 

@@ -200,6 +200,7 @@ A pass is one run on one day, not a guarantee: Gemini's answers vary.
 | `frontend/src/Rulebook.jsx` | The rulebook panel on the left: the rules, the missing rule after a gap, and the new rule after a fix. |
 | `frontend/src/PathTree.jsx` | The branching paths on the right of The run, drawn from the run's tries. |
 | `frontend/src/ReceiptPrinter.jsx` | The printer in the middle of The run: the screen with the money lost, the bill's choices, Print bill, the paper feed and tear-off. |
+| `frontend/src/tear.js` | How the bill moves when pulled, let go or torn off: plain maths, tested by `tear.test.js`. |
 | `frontend/src/GlassCube.tsx` | The full-screen glass cube on Finding, drawn with WebGL 2. Scrolling moves its camera. Decoration only. |
 | `frontend/src/HowStepper.jsx` | The scroll-driven five steps on How it works. |
 | `frontend/src/tree.js` | Small helpers: rupee formatting, move labels and the tree layout. Tested by `tree.test.js` (`npm test`). |

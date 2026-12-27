@@ -552,19 +552,24 @@ a { color: inherit; }
   padding: 18px 16px 26px;
   background: #fbf8f1;
   color: var(--ink);
-  box-shadow: 0 6px 14px rgb(28 43 68 / 0.12);
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
           mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
   animation: feed 1s steps(10, end) both;
-  cursor: grab;
-  user-select: none;
-  touch-action: auto;
 }
-.receipt.pulled { cursor: grabbing; transition: none; }
-.receipt:not(.pulled) { transition: transform 200ms ease-out; }
-.receipt.leaving { animation: tear 260ms ease-in forwards; }
 @keyframes feed { from { clip-path: inset(0 0 100% 0); transform: translateY(-40px); } to { clip-path: inset(0 0 0 0); transform: none; } }
-@keyframes tear { to { opacity: 0; transform: translateY(80px) rotate(4deg); } }
+/* The paper's own box: it carries the shadow (the zig-zag mask would clip it) and is moved by useTear */
+.paper { position: relative; user-select: none; filter: drop-shadow(0 6px 7px rgb(28 43 68 / 0.12)); transition: translate 80ms ease-out, filter 80ms ease-out; }
+.paper.ready { cursor: grab; }
+.paper.held { cursor: grabbing; translate: 0 -2px; filter: drop-shadow(0 14px 14px rgb(28 43 68 / 0.2)); }
+.paper.leaving { pointer-events: none; }
+.paper-grip { display: none; }
+@media (any-pointer: coarse) { /* fingers pull here; the rest of the paper still scrolls the page */
+  .paper-grip { position: absolute; inset: auto 0 0; display: grid; place-items: center; height: 44px; touch-action: none; }
+  .paper-grip::after { content: ''; width: 36px; height: 4px; border-radius: 2px; background: var(--line); }
+  .paper .receipt { padding-bottom: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .paper.held { translate: none; } }
+.tear-btn:disabled { visibility: hidden; }
 .tear-btn { display: block; margin: 6px auto 0; padding: 4px 8px; font: 600 var(--fs-xs) var(--body); color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .torn-note { padding: 14px 0; font-size: var(--fs-sm); text-align: center; color: var(--muted); }
 .printer-col .actions { margin-top: 14px; }

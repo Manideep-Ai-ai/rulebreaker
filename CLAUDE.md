@@ -110,6 +110,8 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
 
 - Test and hardening pass (owner asked 2026-12-27): `test_security.py` (39 Python tests in all) and `evals/hard_cases.py` (11 hard cases on real Gemini, 3 at a time; all pass on 3.5-flash-lite and 3.1-flash-lite; run one model at a time or the shared fallback hits its rate limit). Fixed: returns accepted when `return_days` is 0; time/product/quantity rules played as always-on; the reader may now return no benefits (`NothingToTest`, plain message). `GEMINI_MODELS` adds models to the picker. Rerun the evals after any prompt change: one wording broke the sample shop. Page: `.own[hidden]` needs its own `display: none`, or the Test page shows on every page; cube moved right and back; help text trimmed.
 
+- Receipt tear-off (owner asked 2026-12-27): `tear.js` (maths) and `useTear` in `ReceiptPrinter.jsx`, no animation library. The `.paper` wrapper moves and carries the shadow, because the zig-zag mask on `.receipt` clips shadows. Flick carry is `v*99`, not the audit's `v*499`, which tore on a nudge. Checked in Chrome: real mouse drag, plus scripted flick, re-grab, cancel, touch grip and reduced motion. Not checked on a real phone.
+
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.

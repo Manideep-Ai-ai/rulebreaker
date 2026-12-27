@@ -4,6 +4,7 @@
 // the machine, its display, the stepped paper feed and the pull-to-tear. The tip buttons became the bill's own choices.
 import { useEffect, useRef, useState } from 'react'
 import { formatRupees } from './tree.js'
+import { fall, snapBack, stretch, unstretch, velocityOf, willTear } from './tear.js'
 
 const COUNT_MS = 600
 
@@ -65,7 +66,7 @@ function validate({ order, returned }) {
   return null
 }
 
-const TEAR_PX = 74 // pull the paper this far down to tear it off
+const DRAG_START_PX = 10 // a finger must move this far, mostly down, before it counts as a pull
 
 /**
  * @param {{ draft: {order:string, benefits:string[], returned:string}, onDraft: Function,
@@ -76,6 +77,7 @@ export default function ReceiptPrinter({ shop, draft, onDraft, onPrint, onLanded
   const [problem, setProblem] = useState(null)
   const [landed, setLanded] = useState(null) // the bill whose paper has finished feeding out
   const [torn, setTorn] = useState(false)
+  const printBtn = useRef(null)
   const land = (b) => {
     setLanded(b)
     onLanded?.()
@@ -139,7 +141,7 @@ export default function ReceiptPrinter({ shop, draft, onDraft, onPrint, onLanded
             ))}
           </fieldset>
           {(problem || error) && <p className="form-problem" role="alert">{problem || error}</p>}
-          <button type="submit" className="print-btn" disabled={printing}>
+          <button ref={printBtn} type="submit" className="print-btn" disabled={printing}>
             {printing ? 'Printing…' : bill && !torn ? 'Print again' : 'Print bill'}
           </button>
         </form>
@@ -147,7 +149,10 @@ export default function ReceiptPrinter({ shop, draft, onDraft, onPrint, onLanded
       </div>
 
       <div className="paper-well">
-        {bill && !torn && <Receipt key={billId} bill={bill} onLanded={() => land(bill)} onTear={() => setTorn(true)} />}
+        {bill && !torn && (
+          <Receipt key={billId} bill={bill} ready={!feeding} onLanded={() => land(bill)} onTear={() => setTorn(true)}
+            onTearButton={() => printBtn.current?.focus({ preventScroll: true })} />
+        )}
         {torn && <p className="torn-note">Bill torn off.</p>}
       </div>
 
@@ -156,45 +161,91 @@ export default function ReceiptPrinter({ shop, draft, onDraft, onPrint, onLanded
   )
 }
 
-/** The paper. Pull it down past TEAR_PX (or press "Tear off") to tear it from the machine. */
-function Receipt({ bill, onLanded, onTear }) {
-  const money = (n) => (n < 0 ? `−${formatRupees(-n)}` : formatRupees(n))
-  const unearned = bill.lines.some((l) => l.unearned)
-  const [pull, setPull] = useState(0)
+/**
+ * Pull-to-tear for the paper. It moves the element directly, so a pull never waits for a React render,
+ * and a paper on its way back can be grabbed again from wherever it is.
+ */
+function useTear(ready, onTear) {
+  const paper = useRef(null)
+  const y = useRef(0) // where the paper is now
+  const frame = useRef(0)
+  const drag = useRef(null) // { id, from, points, active, x0, y0 }
+  const [held, setHeld] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const start = useRef(null)
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
-  const tear = () => {
+  const show = (next, opacity = 1) => {
+    y.current = next
+    if (!paper.current) return
+    paper.current.style.transform = next ? `translateY(${next}px)${reducedMotion() ? '' : ` rotate(${next / 60}deg)`}` : ''
+    paper.current.style.opacity = opacity
+  }
+  const play = (motion, velocity, then) => {
+    const from = y.current
+    const t0 = performance.now()
+    const tick = (now) => {
+      const next = motion(from, velocity, Math.max(0, now - t0) / 1000)
+      show(next.y, next.opacity)
+      if (next.done) then?.()
+      else frame.current = requestAnimationFrame(tick)
+    }
+    cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(tick)
+  }
+  const tear = (velocity = 0) => {
+    if (leaving || !ready) return
     if (reducedMotion()) return onTear()
     setLeaving(true)
+    play(fall, velocity, onTear)
   }
-  const down = (e) => {
-    if (e.button !== 0 || e.pointerType === 'touch') return // touch keeps scrolling the page; it uses the Tear off button
-    start.current = e.clientY
+  const settle = (velocity) => (reducedMotion() ? show(0) : play(snapBack, velocity))
+
+  const onPointerDown = (e) => {
+    if (!ready || leaving || drag.current || e.button !== 0) return
+    const mouse = e.pointerType === 'mouse'
+    if (!mouse && !e.target.closest('.paper-grip')) return // a finger on the rest of the paper scrolls the page
+    cancelAnimationFrame(frame.current)
+    drag.current = { id: e.pointerId, from: e.clientY - unstretch(y.current), points: [{ y: e.clientY, t: e.timeStamp }], active: mouse, x0: e.clientX, y0: e.clientY }
     e.currentTarget.setPointerCapture(e.pointerId)
+    setHeld(true)
   }
-  const move = (e) => start.current !== null && setPull(Math.max(0, Math.min(e.clientY - start.current, 120)))
-  const up = () => {
-    if (start.current === null) return
-    start.current = null
-    if (pull > TEAR_PX) tear()
-    else setPull(0)
+  const onPointerMove = (e) => {
+    const d = drag.current
+    if (d?.id !== e.pointerId) return
+    const points = [...d.points.slice(-9), { y: e.clientY, t: e.timeStamp }]
+    const dy = e.clientY - d.y0
+    const starts = !d.active && dy > DRAG_START_PX && dy > Math.abs(e.clientX - d.x0)
+    // start from here, so the paper does not jump by the distance spent deciding
+    drag.current = { ...d, points, active: d.active || starts, from: starts ? d.from + dy : d.from }
+    if (drag.current.active) show(stretch(e.clientY - drag.current.from))
   }
+  const release = (e, cancelled) => {
+    const d = drag.current
+    if (d?.id !== e.pointerId) return
+    drag.current = null
+    setHeld(false)
+    const velocity = d.active && !cancelled ? velocityOf(d.points, e.timeStamp) : 0
+    if (d.active && !cancelled && willTear(y.current, velocity)) tear(velocity)
+    else if (y.current) settle(velocity)
+  }
+  return {
+    paper, held, leaving, tear,
+    handlers: { onPointerDown, onPointerMove, onPointerUp: (e) => release(e, false), onPointerCancel: (e) => release(e, true) },
+  }
+}
+
+/** The paper. Pull or flick it down (or press "Tear off") to tear it from the machine. */
+function Receipt({ bill, ready, onLanded, onTear, onTearButton }) {
+  const money = (n) => (n < 0 ? `−${formatRupees(-n)}` : formatRupees(n))
+  const unearned = bill.lines.some((l) => l.unearned)
+  const { paper, held, leaving, tear, handlers } = useTear(ready, onTear)
 
   return (
     <>
+      <div ref={paper} className={`paper ${ready ? 'ready' : ''} ${held ? 'held' : ''} ${leaving ? 'leaving' : ''}`} {...handlers}>
       <article
-        className={`receipt ${leaving ? 'leaving' : ''} ${pull ? 'pulled' : ''}`}
-        style={pull && !leaving ? { transform: `translateY(${pull}px) rotate(${pull / 60}deg)` } : undefined}
-        onAnimationEnd={(e) => {
-          if (e.target !== e.currentTarget) return
-          if (e.animationName === 'tear') onTear()
-          else onLanded()
-        }}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
+        className="receipt"
+        onAnimationEnd={(e) => e.target === e.currentTarget && onLanded()}
         aria-label="Bill"
       >
         {bill.status === 'rejected' ? (
@@ -222,7 +273,9 @@ function Receipt({ bill, onLanded, onTear }) {
           </>
         )}
       </article>
-      {!leaving && <button type="button" className="tear-btn" onClick={tear}>Tear off</button>}
+      <span className="paper-grip" aria-hidden="true" />
+      </div>
+      <button type="button" className="tear-btn" disabled={!ready || leaving} onClick={() => { onTearButton(); tear() }}>Tear off</button>
     </>
   )
 }
