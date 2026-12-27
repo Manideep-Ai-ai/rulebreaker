@@ -158,3 +158,12 @@ class AttackLoop(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MoveShape(unittest.TestCase):
+    def test_plan_rejects_moves_outside_the_shape(self):
+        from agent import Plan
+        Plan(idea="ok", moves=["place_order 600000", "claim_benefit bulk_discount", "return_items 5"])
+        for bad in ["claim_benefit", "claim_benefit __proto__", "drop_table x", "place_order 1e9"]:
+            with self.assertRaises(Exception):
+                Plan(idea="x", moves=[bad])

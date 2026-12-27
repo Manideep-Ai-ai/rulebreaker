@@ -18,7 +18,8 @@ from typing import Literal
 from google.adk.agents import LlmAgent
 from google.adk.runners import InMemoryRunner
 from google.genai import errors, types
-from pydantic import BaseModel, Field, ValidationError
+import re
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from shop_model import ShopIn, to_shop
 from simulator import FIXES, Shop, simulate
@@ -39,6 +40,9 @@ UNTRUSTED = (
 )
 
 
+MOVE_SHAPE = re.compile(r"place_order \d{1,10}|return_items \d{1,10}|claim_benefit [a-z][a-z0-9_]{0,30}")
+
+
 class BadAnswer(RuntimeError):
     """Gemini answered, but not in the shape we asked for."""
 
@@ -46,6 +50,15 @@ class BadAnswer(RuntimeError):
 class Plan(BaseModel):
     idea: str = Field(max_length=240, description="one sentence: what this try tests")
     moves: list[str] = Field(min_length=1, max_length=8)
+
+    # A validator, not a schema pattern, so Gemini's schema stays one it accepts.
+    @field_validator("moves")
+    @classmethod
+    def _moves_have_known_shape(cls, moves: list[str]) -> list[str]:
+        bad = [m for m in moves if not MOVE_SHAPE.fullmatch(m)]
+        if bad:
+            raise ValueError(f"{len(bad)} move(s) not in the allowed shape")
+        return moves
 
 
 class Explanation(BaseModel):
@@ -143,7 +156,8 @@ async def _ask_once(agent: LlmAgent, parts: list[types.Part], schema: type[BaseM
     try:
         return schema.model_validate_json(text)
     except ValidationError as err:
-        raise BadAnswer(f"{agent.name} answer did not fit: {err.error_count()} problems") from err
+        # from None: the chained error would print the model's raw answer into the logs.
+        raise BadAnswer(f"{agent.name} answer did not fit: {err.error_count()} problems") from None
 
 
 async def read_rulebook(text: str, pdf: bytes | None) -> ShopIn:
@@ -170,7 +184,8 @@ async def attack(shop_in: ShopIn) -> AsyncIterator[dict]:
         except BadAnswer as err:
             yield {"type": "try", "try": {"id": n, "moves": [], "status": "rejected", "money_lost": 0,
                                           "note": "The agent's answer could not be read", "idea": str(err)[:120]}}
-            lesson = "Your last answer was not valid JSON with 'idea' and 'moves'."
+            lesson = ("Your last answer could not be used. Give 'idea' and 'moves', each move exactly one of: "
+                      "'place_order <rupees>', 'claim_benefit <benefit id>', 'return_items <rupees>'.")
             continue
         bill = simulate(plan.moves, shop=shop)
         yield {"type": "try", "try": {"id": n, "moves": plan.moves, "status": bill["status"],

@@ -21,10 +21,11 @@ const BENEFITS = {
 export function describeMove(move, names = {}) {
   const [action, arg] = move.split(' ')
   const amount = Number(arg)
+  if (!arg) return move
   if ((action === 'place_order' || action === 'return_items') && !Number.isFinite(amount)) return move
   if (action === 'place_order') return `Order ${formatRupees(Number(arg))}`
   if (action === 'return_items') return `Return ${formatRupees(Number(arg))}`
-  if (action === 'claim_benefit') return `Claim ${(names[arg] ?? BENEFITS[arg] ?? arg).replace(/^\w/, (c) => c.toLowerCase())}`
+  if (action === 'claim_benefit') return `Claim ${((Object.hasOwn(names, arg) && names[arg]) || (Object.hasOwn(BENEFITS, arg) && BENEFITS[arg]) || arg).replace(/^\w/, (c) => c.toLowerCase())}`
   return move
 }
 
