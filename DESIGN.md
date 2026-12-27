@@ -19,7 +19,7 @@ Changed again 2026-12-27 by owner: one page per nav link instead of scrolling. F
 | The run, middle | The paths tried, growing like branches. **This is the signature.** |
 | The run, right | Saved runs, status, Fix the rule / Replay with new rule, money lost (once, large), the bill, and "Try your own bill" (folded) |
 | Test your own rules | The rulebook box: paste or attach, Find gaps |
-| How it works | Read, Attack, Check, Fix, plus honest limits |
+| How it works | Scroll-driven stepper (HowStepper.jsx, from floo.design, MIT): read, attack, check, name the missing rule, prove the fix, each with its own line drawing; honest limits below |
 | Footer | Gemini reads and plans; every rupee is calculated in Python |
 
 On a phone the run stacks as: money lost, paths, rulebook.

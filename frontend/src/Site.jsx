@@ -1,6 +1,7 @@
 // The page around the tool: navbar, the opening section, how it works, and the footer.
 // The opening numbers come from the newest saved run, never from fixed text.
 import { formatRupees } from './tree.js'
+import { HowStepper } from './HowStepper.jsx'
 
 const winnerOf = (tries) => tries.find((t) => t.status === 'gap_found')
 
@@ -79,34 +80,21 @@ export function Hero({ run }) {
   )
 }
 
-const STEPS = [
-  ['Read', 'Gemini reads the rulebook and turns each discount, free extra and return rule into numbers a calculator can use.'],
-  ['Attack', 'Gemini plays a customer who never breaks a rule: order enough for a discount, claim it, then return most of the goods.'],
-  ['Check', 'Python, not the AI, works out the real bill. A try counts only if the shop really lost money.'],
-  ['Fix', 'It suggests one rule. Python replays the attack and normal orders, and accepts the rule only if the gap closes and honest customers pay the same.'],
-]
-
 /** @param {{ attacksPerHour: number|undefined }} props */
 export function HowItWorks({ attacksPerHour }) {
   return (
-    <section className="how" id="how" aria-labelledby="how-title">
-      <h2 id="how-title" className="section-title">How it works</h2>
-      <ol className="steps">
-        {STEPS.map(([title, text]) => (
-          <li key={title}>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ol>
-      <h3 className="limits-title">What it cannot do yet</h3>
+    <>
+      <HowStepper />
+      <section className="how limits-block" aria-labelledby="limits-title">
+      <h2 id="limits-title" className="limits-title">What it cannot do yet</h2>
       <ul className="limits">
         <li>It only understands percent discounts, rupee-value extras, minimum orders, the shop's cost and return days. Other rules are listed as “Not tested”.</li>
         <li>With a rulebook this small, random guessing finds a gap almost as often as the AI. The AI's value is the plain explanation and the proven fix.</li>
         <li>Fixes come from a fixed list of two: recalculate benefits after a return, or cap all benefits at the shop's margin.</li>
         <li>New attacks are limited to {attacksPerHour ?? 5} an hour per visitor, and Gemini can be slow when Google is busy.</li>
       </ul>
-    </section>
+      </section>
+    </>
   )
 }
 
