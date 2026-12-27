@@ -22,7 +22,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 load_dotenv()  # before agent.py reads GEMINI_MODEL; a missing .env is fine
 
@@ -74,11 +74,27 @@ class SimulateRequest(BaseModel):
 class AttackRequest(BaseModel):
     text: str = Field(default="", max_length=MAX_TEXT)
     pdf_base64: str | None = Field(default=None, max_length=MAX_PDF_BYTES * 4 // 3 + 8)
+    model: str | None = None  # one of agent.MODELS; checked in the route
+    max_tries: int = agent.MAX_TRIES  # one of agent.EFFORT_TRIES
+
+    @field_validator("model")
+    @classmethod
+    def _known_model(cls, v: str | None) -> str | None:
+        if v is not None and v not in agent.MODELS:
+            raise ValueError(f"model must be one of {agent.MODELS}")
+        return v
+
+    @field_validator("max_tries")
+    @classmethod
+    def _known_effort(cls, v: int) -> int:
+        if v not in agent.EFFORT_TRIES.values():
+            raise ValueError(f"max_tries must be one of {sorted(agent.EFFORT_TRIES.values())}")
+        return v
 
 
 @app.get("/api/status")
 def status() -> dict:
-    return {"has_key": has_key(), "model": agent.MODEL, "max_tries": agent.MAX_TRIES,
+    return {"has_key": has_key(), "model": agent.MODEL, "models": agent.MODELS, "efforts": agent.EFFORT_TRIES, "max_tries": agent.MAX_TRIES,
             "sample_rulebook": SAMPLE_RULEBOOK, "default_shop": DEFAULT_SHOP_IN.model_dump(), "fixes": FIXES, "attacks_per_hour": ATTACKS_PER_HOUR}
 
 
@@ -127,6 +143,7 @@ def _line(event: dict) -> str:
 async def _attack_stream(body: AttackRequest, pdf: bytes | None):
     run_id = agent.new_run_id()
     agent.ANSWERED_BY.set([])
+    agent.CHOSEN_MODEL.set(body.model)
     try:
         yield _line({"type": "reading"})
         shop_in = await agent.read_rulebook(body.text.strip(), pdf)
@@ -134,7 +151,7 @@ async def _attack_stream(body: AttackRequest, pdf: bytes | None):
         yield _line({"type": "rules", "shop": shop_in.model_dump()})
 
         tries = []
-        async for event in agent.attack(shop_in):
+        async for event in agent.attack(shop_in, body.max_tries):
             tries.append(event["try"])
             yield _line(event)
 
@@ -143,7 +160,7 @@ async def _attack_stream(body: AttackRequest, pdf: bytes | None):
         run = {
             "id": run_id, "sample": False, "created": datetime.now(timezone.utc).isoformat(),
             "model": ", ".join(agent.ANSWERED_BY.get([])) or agent.MODEL, "shop": shop_in.model_dump(), "tries": tries,
-            "baseline": run_baseline(shop, agent.MAX_TRIES, seed), "approved": False,
+            "baseline": run_baseline(shop, body.max_tries, seed), "max_tries": body.max_tries, "approved": False,
             "missing_rule": None, "explanation": None, "suggested_rule": None, "fix": None, "after_fix": None,
         }
         if winner:

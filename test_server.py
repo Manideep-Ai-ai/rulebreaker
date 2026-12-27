@@ -180,7 +180,7 @@ class VisitorRunsArePrivate(unittest.TestCase):
         async def read(text, pdf):
             return DEFAULT_SHOP_IN
 
-        async def no_gap(shop_in):
+        async def no_gap(shop_in, max_tries=15):
             yield {"type": "try", "try": {"id": 1, "moves": ["place_order 1000"], "status": "no_gap",
                                           "money_lost": 0, "note": "", "idea": ""}}
 
@@ -200,3 +200,29 @@ class VisitorRunsArePrivate(unittest.TestCase):
 
     def test_no_endpoint_changes_a_saved_run(self):
         self.assertIn(client.post("/api/fix", json={"run_id": "408adf46f1e7"}).status_code, (404, 405))
+
+
+class PickModelAndEffort(unittest.TestCase):
+    def test_only_known_models_and_efforts_are_accepted(self):
+        with mock.patch("server.has_key", return_value=True):
+            self.assertEqual(client.post("/api/attack", json={"text": "r", "model": "gpt-5.5"}).status_code, 422)
+            self.assertEqual(client.post("/api/attack", json={"text": "r", "max_tries": 99}).status_code, 422)
+
+    def test_effort_sets_the_tries_for_agent_and_random_alike(self):
+        import json
+        seen = {}
+
+        async def read(text, pdf):
+            return DEFAULT_SHOP_IN
+
+        async def attack(shop_in, max_tries=15):
+            seen["tries"], seen["model"] = max_tries, agent.CHOSEN_MODEL.get()
+            yield {"type": "try", "try": {"id": 1, "moves": ["place_order 1000"], "status": "no_gap",
+                                          "money_lost": 0, "note": "", "idea": ""}}
+
+        with mock.patch("server.has_key", return_value=True), mock.patch("server.SAVE_RUNS", False), \
+                mock.patch("agent.read_rulebook", read), mock.patch("agent.attack", attack):
+            body = {"text": "rules", "model": agent.MODELS[-1], "max_tries": 5}
+            run = json.loads(client.post("/api/attack", json=body).text.splitlines()[-1])["run"]
+        self.assertEqual(seen, {"tries": 5, "model": agent.MODELS[-1]})
+        self.assertEqual((run["max_tries"], run["baseline"]["tries"]), (5, 5))

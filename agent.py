@@ -32,6 +32,10 @@ CALL_TIMEOUT = 60  # seconds; google-genai retries 503s on its own without a lim
 log = logging.getLogger("rulebreaker.agent")
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash")  # used only when MODEL stays busy
+# The models a visitor may pick on the page: only the ones this server is set up for.
+MODELS = list(dict.fromkeys(m for m in (MODEL, FALLBACK_MODEL) if m))
+EFFORT_TRIES = {"Low": 5, "Medium": 10, "Max": MAX_TRIES}  # effort on the page = how many tries the agent gets
+CHOSEN_MODEL: contextvars.ContextVar[str | None] = contextvars.ContextVar("chosen_model", default=None)
 APP = "rulebreaker"
 
 UNTRUSTED = (
@@ -112,6 +116,9 @@ explainer = LlmAgent(
 
 async def _ask(agent: LlmAgent, parts: list[types.Part], schema: type[BaseModel]) -> BaseModel:
     """Asks, waits and asks again if Gemini is busy, then tries FALLBACK_MODEL once as a last resort."""
+    chosen = CHOSEN_MODEL.get()
+    if chosen and chosen != agent.model:
+        agent = agent.model_copy(update={"model": chosen})
     try:
         return await _ask_patiently(agent, parts, schema)
     except (errors.APIError, TimeoutError) as err:
@@ -172,12 +179,12 @@ def _lesson(plan: Plan, bill: dict) -> str:
     return f"Last try: {plan.idea[:120]} Result: {bill['status'].replace('_', ' ')}, {bill['reason'].lower()}."
 
 
-async def attack(shop_in: ShopIn) -> AsyncIterator[dict]:
-    """Yields one event per try. Stops at the first gap or after MAX_TRIES."""
+async def attack(shop_in: ShopIn, max_tries: int = MAX_TRIES) -> AsyncIterator[dict]:
+    """Yields one event per try. Stops at the first gap or after max_tries."""
     shop: Shop = to_shop(shop_in)
     rules = shop_in.model_dump_json(exclude={"unclear"})
     lesson = "This is the first try."
-    for n in range(1, MAX_TRIES + 1):
+    for n in range(1, max_tries + 1):
         prompt = f"Rules:\n{rules}\n\nLesson: {lesson}\n\nGive your next plan."
         try:
             plan = await _ask(attacker, [types.Part(text=prompt)], Plan)

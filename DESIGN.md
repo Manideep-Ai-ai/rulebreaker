@@ -71,3 +71,7 @@ Dashboard card grids, purple gradients, glowing effects, emoji icons, fake numbe
 | Image | The one thing I am taking from it |
 |---|---|
 | | |
+
+## Test page and motion (owner approved 2026-12-27)
+- Test your rules is a navy stage with a faint ledger grid. The box is rebuilt from the 21st.dev PromptInput: a pill that opens on click, a Gemini model picker, an effort switch (5 / 10 / 15 tries), + to attach, a file tab that slides up behind the box, a round send button. No microphone. No pink gradient.
+- Motion: ease-out everywhere, no overshoot. Hover 120 ms, press 80 ms (1 px sink; round buttons scale 0.94), the box opens in 200–250 ms, the menu in 150–200 ms with a sliding highlight. Bill entrance 200 ms / 4 px. "Added" highlight fades over 600 ms. Replays are capped at about 4 s. Page switches stay instant.

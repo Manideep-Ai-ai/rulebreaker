@@ -93,6 +93,9 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
 
 - Separate pages (owner asked 2026-12-27): the nav switches pages by address (`#/`, `#/test`, `#/how`), with no router library. `pageFromHash` in `Site.jsx`. Each page opens at its top, focus moves to `<main id="content">`, and the tab title changes. The Test page stays mounted while hidden, so a failed run keeps the typed rulebook. Checked in Chrome: switching pages, a failed run (fake 429), and a 390px phone.
 
+- Test page rebuild + motion (owner said yes, 2026-12-27): the PromptInput look on a navy ledger stage. `/api/attack` takes `model` (one of `agent.MODELS`, from GEMINI_MODEL and GEMINI_FALLBACK_MODEL) and `max_tries` (5, 10 or 15; the random baseline uses the same number). `/api/status` lists `models` and `efforts`. The composer's controls use `.pill`, because the bill form already uses `.chip`. Checked in Chrome with the attack call faked. Not checked: reduced motion with the real OS setting.
+- 2026-12-27 12:14: an unplanned real run `runs/1fdd7b0272a8.json` (₹10, "Shop Pricing Rulebook") appeared, probably from leftover test text in the box. It is not committed; the owner decides whether to delete it.
+
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.

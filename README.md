@@ -37,7 +37,8 @@ Optional settings in `.env`:
 The page opens on the newest saved run, at the moment the gap was found.
 
 1. **The run:** the rulebook on the left (with the **Missing rule**), the paths tried in the middle (the winning path is red), and the money lost with the bill that proves it on the right.
-2. **Approve the fix** adds the suggested rule, on your page only: it never changes a saved run. The rule joins the rulebook, the path stops at a wall, and the money lost counts down to ₹0.
+2. On **Test your rules**, the box opens when you click it. Pick a Gemini model (only the ones in `.env`), an effort (Low 5, Medium 10 or Max 15 tries; random guessing gets the same number), attach a file with **+**, and press Enter or the arrow.
+3. **Approve the fix** adds the suggested rule, on your page only: it never changes a saved run. The rule joins the rulebook, the path stops at a wall, and the money lost counts down to ₹0.
 3. **Replay with new rule** runs every try again on the new rulebook. Python does this without new AI calls.
 4. **Try your own bill** (under the bill) lets you type any order, benefits and return, and see the bill.
 5. **Test your own rules:** paste rules, attach a file, or press **Use the sample shop**, then **Find gaps** (or Ctrl/Cmd + Enter). The board stays on screen while Gemini works. If it fails, the last real run comes back.

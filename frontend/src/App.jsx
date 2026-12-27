@@ -9,6 +9,7 @@ import { formatRupees } from './tree.js'
 
 // One step per try: 0.4 s to draw it, then a short hold so each outcome can be read.
 const STEP_MS = 700
+const REPLAY_MAX_MS = 4000
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const winnerOf = (tries) => tries.find((t) => t.status === 'gap_found')
@@ -151,7 +152,9 @@ export default function App() {
   useEffect(() => {
     if (s.phase !== 'attacking') return undefined
     if (s.revealed < s.tries.length) {
-      const id = setTimeout(() => setS((x) => ({ ...x, revealed: x.revealed + 1 })), reducedMotion() ? 0 : STEP_MS)
+      // a replay of many tries is capped at about REPLAY_MAX_MS in all, so a reviewer is not kept waiting
+      const step = s.replaying ? Math.min(STEP_MS, REPLAY_MAX_MS / s.tries.length) : STEP_MS
+      const id = setTimeout(() => setS((x) => ({ ...x, revealed: x.revealed + 1 })), reducedMotion() ? 0 : step)
       return () => clearTimeout(id)
     }
     if (finishing.current) {
@@ -162,7 +165,7 @@ export default function App() {
     return undefined
   }, [s.phase, s.revealed, s.tries.length])
 
-  const attack = async ({ text, file }) => {
+  const attack = async ({ text, file, model, maxTries }) => {
     finishing.current = null
     const before = run // shown until Gemini has read the new rules, and again if the attack fails
     const started = Date.now()
@@ -173,7 +176,7 @@ export default function App() {
     try {
       const isPdf = file && file.name.toLowerCase().endsWith('.pdf')
       const fileText = file && !isPdf ? await file.text() : ''
-      const body = { text: [text, fileText].filter(Boolean).join('\n\n'), pdfBase64: isPdf ? await fileToBase64(file) : null }
+      const body = { text: [text, fileText].filter(Boolean).join('\n\n'), pdfBase64: isPdf ? await fileToBase64(file) : null, model, maxTries }
       await streamAttack(body, (event) => {
         if (event.type === 'rules') {
           setRun(null)
@@ -320,9 +323,15 @@ export default function App() {
 
       {/* kept mounted while hidden, so a failed run still has the rulebook the visitor typed */}
       <section className="own" aria-labelledby="own-title" hidden={page !== 'test'}>
-          <h1 id="own-title" className="section-title">Test your own rules</h1>
-          <p className="section-lede">Paste a pricing rulebook or attach a .txt, .md or .pdf file. Gemini reads it, then tries up to 15 customer paths. The run opens on the Finding page.</p>
-          <Composer onSubmit={attack} busy={busy} offReason={offReason} sampleText={status?.sample_rulebook ?? ''} />
+        <div className="own-inner">
+          <h1 id="own-title" className="own-title">Find the gap before a customer does.</h1>
+          <p className="own-lede">Paste a pricing rulebook or attach a .txt, .md or .pdf. Gemini reads it, then plays a clever customer for 5, 10 or 15 tries. Python works out every rupee. The run opens on the Finding page.</p>
+          <Composer
+            onSubmit={attack} busy={busy} offReason={offReason} sampleText={status?.sample_rulebook ?? ''}
+            models={status?.models ?? []} efforts={status?.efforts ?? {}}
+          />
+          <p className="own-shapes">Rules it can test: a percent off · a rupee value · a minimum order · a cost share · return days. Anything else is shown as “Not tested”.</p>
+        </div>
       </section>
 
       {page === 'how' && <HowItWorks attacksPerHour={status?.attacks_per_hour} />}

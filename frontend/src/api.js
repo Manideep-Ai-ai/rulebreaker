@@ -33,11 +33,11 @@ export async function simulateBill(moves, { fix = null, shop = null } = {}) {
  * Starts an attack and calls onEvent for each line the server streams:
  * {type:'reading'} {type:'rules', shop} {type:'try', try} {type:'done', run} {type:'error', message}
  */
-export async function streamAttack({ text, pdfBase64 }, onEvent) {
+export async function streamAttack({ text, pdfBase64, model, maxTries }, onEvent) {
   const res = await fetch('/api/attack', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, pdf_base64: pdfBase64 }),
+    body: JSON.stringify({ text, pdf_base64: pdfBase64, model: model ?? null, max_tries: maxTries ?? 15 }),
   })
   if (!res.ok) throw new Error(await errorText(res))
   const reader = res.body.getReader()
