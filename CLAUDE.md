@@ -102,6 +102,8 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
 
 - Finding hero with the glass cube (owner pasted it 2026-12-27): `frontend/src/GlassCube.tsx` is the owner's WebGL 2 component, kept as is apart from Tailwind classes becoming plain `.glass-cube*` classes. Vite compiles the TypeScript, so no new dependency is needed. The hero is text on the left and the cube on the right (palette "ocean", wheel zoom off); on phones the text comes first, then a 320px cube. Touch uses `pan-y`, so phones still scroll over the cube. The cube pauses off screen and stays still with reduced motion. Checked in Chrome on desktop and at 390px, with no console errors.
 
+- Test page gradient: the owner decided to keep it as it is (2026-12-27).
+
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.
