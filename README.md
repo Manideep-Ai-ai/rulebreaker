@@ -75,7 +75,7 @@ About 10 minutes the first time, most of it Docker downloading.
    ```
 5. Open **http://localhost:8000**. To stop, press Ctrl + C.
 
-If Gemini is often busy, set `GEMINI_MODEL=gemini-3.5-flash-lite` in `.env`: it answered fastest in our tests. After any change to `.env`, run step 4 again. Never commit `.env`; it is already in `.gitignore`.
+The template already picks the two Gemini models that answered fastest in our tests. After any change to `.env`, run step 4 again. Never commit `.env`; it is already in `.gitignore`.
 
 Optional settings in `.env`:
 
