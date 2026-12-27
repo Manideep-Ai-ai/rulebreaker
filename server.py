@@ -199,11 +199,12 @@ def _friendly(err: Exception) -> str:
     if isinstance(err, TimeoutError):
         return "Gemini did not answer in time. Wait a minute and press send again."
     text = str(err).lower()
-    if "api key" in text or "api_key" in text or "permission" in text or "401" in text or "403" in text:
+    code = getattr(err, "code", None)  # Google's own status; digits in the text can be a retry time
+    if "api key" in text or "api_key" in text or "permission" in text or code in (401, 403):
         return "Google rejected the API key. Check GOOGLE_API_KEY in .env and restart the server."
-    if "503" in text or "unavailable" in text or "high demand" in text:
+    if code == 503 or "unavailable" in text or "high demand" in text:
         return "Gemini is busy right now (Google says: high demand). Wait a minute and press send again."
-    if "429" in text or "quota" in text or "resource_exhausted" in text:
+    if code == 429 or "quota" in text or "resource_exhausted" in text:
         return "Gemini's quota is used up for now. Wait a minute and try again."
     if "not found" in text and "model" in text:
         return "Gemini does not know that model. Pick another one, or check the model names in .env."

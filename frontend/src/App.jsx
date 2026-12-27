@@ -43,7 +43,9 @@ function messageFor(s, run, hasKey) {
     case 'gap':
       return {
         message: 'Gap found. No rule was broken, but the shop lost money.',
-        detail: [run?.explanation, run?.suggested_rule && `Suggested rule: ${run.suggested_rule}. Press Approve the fix to add it.`, baselineLine(run)]
+        detail: [run?.explanation, run?.suggested_rule
+          ? `Suggested rule: ${run.suggested_rule}. Press Approve the fix to add it.`
+          : 'Neither of the two fixes this app knows closes this gap without changing honest orders, so a person needs to rewrite the rule.', baselineLine(run)]
           .filter(Boolean)
           .join(' '),
         tone: 'loss',
@@ -61,7 +63,7 @@ function messageFor(s, run, hasKey) {
   }
 }
 
-const EMPTY = { phase: 'loading', tries: [], revealed: 0, ruleAdded: false, replaying: false, error: null, waiting: null, notice: null }
+const EMPTY = { phase: 'loading', tries: [], revealed: 0, ruleAdded: false, replaying: false, error: null, waiting: null, notice: null, done: false }
 const SLOW_NOTE_S = 20
 const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
 
@@ -167,7 +169,7 @@ export default function App() {
       done()
     }
     return undefined
-  }, [s.phase, s.revealed, s.tries.length])
+  }, [s.phase, s.revealed, s.tries.length, s.done])
 
   const attack = async ({ text, file, model, maxTries }) => {
     finishing.current = null
@@ -198,7 +200,8 @@ export default function App() {
             setS((x) => ({ ...x, phase: winner ? 'gap' : 'nogap', waiting: null }))
             if (winner) printTry(winner.moves, null, saved.shop)
           }
-          setS((x) => ({ ...x, tries: saved.tries }))
+          // done: true makes the drawing effect run again, even when every try is already drawn
+          setS((x) => ({ ...x, tries: saved.tries, done: true }))
         } else if (event.type === 'error') {
           throw new Error(event.message)
         }
