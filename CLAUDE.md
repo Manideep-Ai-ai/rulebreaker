@@ -104,6 +104,8 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
 
 - Test page gradient: the owner decided to keep it as it is (2026-12-27).
 
+- Commercial (owner asked 2026-12-27, from a pasted spec for another brand, adapted to RuleBreaker): `video/` is a Remotion + TypeScript project. 10.7 s, 1920x1080, 60 fps, 642 frames, H.264 bt709, 48 kHz stereo. Every number is from run `408adf46f1e7`; no photos, no third-party marks, no claim that the AI beats random. Sound is synthesised by `video/scripts/soundtrack.py` (-14.1 LUFS, -1.3 dBTP). See `video/README.md`. Renders, preview, contact sheet and ZIP go to `video/out/` (gitignored).
+
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.
