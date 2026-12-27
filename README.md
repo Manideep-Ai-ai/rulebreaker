@@ -1,5 +1,7 @@
 # RuleBreaker
 
+Code: https://github.com/Manideep-Ai-ai/rulebreaker · Live link: not deployed yet.
+
 **RuleBreaker finds the gaps in a company's pricing rules before a customer does.**
 
 You give it a pricing rulebook: the sample shop, your own text, or a .txt, .md or .pdf file. An AI agent plays a clever customer who never breaks a rule. It looks for a gap the rulebook doesn't cover. Python works out the bill for every try and decides whether the shop lost money. When a gap is found, the page shows the money lost, explains the gap in plain English and suggests one new rule. Python then replays the attack under that rule to prove the gap is closed.

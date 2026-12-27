@@ -96,6 +96,7 @@ export function Footer() {
     <footer className="site-footer">
       <p><strong>RuleBreaker</strong> · Gemini reads rules and plans tries. Every rupee is calculated in Python.</p>
       <p>Nothing here touches a real shop. All runs happen in a pretend shop inside this app.</p>
+      <p><a href="https://github.com/Manideep-Ai-ai/rulebreaker">Code on GitHub</a></p>
     </footer>
   )
 }
