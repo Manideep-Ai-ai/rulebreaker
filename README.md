@@ -34,14 +34,13 @@ Optional settings in `.env`:
 
 ## Using it
 
-The page opens on the newest saved run, at the moment the gap was found.
+A step-by-step guide for a first look is in [RUN_GUIDE.md](RUN_GUIDE.md). In short, the site has four pages:
 
-1. **The run:** the rulebook on the left (with the **Missing rule**), the paths tried in the middle (the winning path is red), and the money lost with the bill that proves it on the right.
-2. On **Test your rules**, the box opens when you click it. Pick a Gemini model (only the ones in `.env`), an effort (Low 5, Medium 10 or Max 15 tries; random guessing gets the same number), attach a file with **+**, and press Enter or the arrow.
-3. **Approve the fix** adds the suggested rule, on your page only: it never changes a saved run. The rule joins the rulebook, the path stops at a wall, and the money lost counts down to ₹0.
-3. **Replay with new rule** runs every try again on the new rulebook. Python does this without new AI calls.
-4. **Try your own bill** (under the bill) lets you type any order, benefits and return, and see the bill.
-5. **Test your own rules:** paste rules, attach a file, or press **Use the sample shop**, then **Find gaps** (or Ctrl/Cmd + Enter). The board stays on screen while Gemini works. If it fails, the last real run comes back.
+1. **Finding** (`#/`): the newest real finding, the money lost, and the missing rule, beside a glass cube.
+2. **The run** (`#/run`): the rulebook on the left (with the **Missing rule**), the receipt printer in the middle (its screen shows the money lost; the bill proves it), and the paths tried on the right (the winning path is red). Change the order, return or benefits on the printer and press **Print bill** to work out any bill.
+3. **Approve the fix** adds the suggested rule, on your page only: it never changes a saved run. The rule joins the rulebook, the path stops at a wall, and the money lost counts down to ₹0. **Replay with new rule** then runs every try again on the new rulebook, in Python, with no new AI calls.
+4. **Test your rules** (`#/test`): paste rules, attach a .txt, .md or .pdf with **+**, or press **Use the sample shop**. Pick a model and an effort (Low 5, Medium 10 or Max 15 tries; random guessing gets the same number), then press Enter or the arrow. The page moves to The run. If Gemini fails, the last real run comes back.
+5. **How it works** (`#/how`): the five steps, and what it cannot do yet.
 
 ## Real results
 
@@ -90,17 +89,20 @@ The page opens on the newest saved run, at the moment the gap was found.
 | `runs/` | Saved real runs, one JSON file each, listed to every visitor. The page opens the newest one. Only runs made with `SAVE_RUNS=1` land here. |
 | `sample-run.json` | The original hand-made run from Phase 1. The page no longer uses it; only a page test reads it. |
 | `frontend/src/App.jsx` | The page's brain: loads status and runs, streams an attack, approves (on the page only) and replays fixes. |
-| `frontend/src/Site.jsx` | The parts around the tool: navbar, the three pages' addresses (`#/` Finding, `#/test`, `#/how`), opening section (with the newest real finding), how it works, and footer. |
+| `frontend/src/Site.jsx` | The parts around the tool: navbar, the four pages' addresses (`#/` Finding, `#/run`, `#/test`, `#/how`), opening section (with the newest real finding), how it works, and footer. |
 | `frontend/src/Composer.jsx` | The box where you paste or attach a rulebook, then press Find gaps. |
 | `frontend/src/Rulebook.jsx` | The rulebook panel on the left: the rules, the missing rule after a gap, and the new rule after a fix. |
-| `frontend/src/PathTree.jsx` | The branching paths in the middle, drawn from the run's tries. |
-| `frontend/src/ReceiptPrinter.jsx` | The right panel: money lost, the bill that proves it, and "Try your own bill". (The name is left over from the printer design.) |
+| `frontend/src/PathTree.jsx` | The branching paths on the right of The run, drawn from the run's tries. |
+| `frontend/src/ReceiptPrinter.jsx` | The printer in the middle of The run: the screen with the money lost, the bill's choices, Print bill, the paper feed and tear-off. |
+| `frontend/src/GlassCube.tsx` | The glass cube beside the Finding text, drawn with WebGL 2. Decoration only. |
+| `frontend/src/HowStepper.jsx` | The scroll-driven five steps on How it works. |
 | `frontend/src/tree.js` | Small helpers: rupee formatting, move labels and the tree layout. Tested by `tree.test.js` (`npm test`). |
 | `frontend/src/api.js` | The calls from the page to the server. |
 | `frontend/src/styles.css` | All the styling: cool grey page, white panels, navy text, green buttons, red only for money lost. |
 | `Dockerfile` | Builds the page, then a small Python image that serves it on port 8000 as a non-root user. |
 | `docker-compose.yml` | The one-command launch. Reads `.env` if it exists; with `SAVE_RUNS=1` in it, new runs are kept in `runs/`. |
 | `.env.example` | A blank copy of the settings file. Copy it to `.env` and add a key. |
+| `RUN_GUIDE.md` | The short guide for a reviewer: install, add a key, what to look at, fixes for common problems. |
 | `PROJECT_BRIEF.md`, `DESIGN.md` | The plan and the design rules this was built from. |
 | `CLAUDE.md` | Project notes for the AI coding assistant: status, decisions and next steps. |
 
@@ -116,5 +118,5 @@ cd frontend && npm install && npm run dev      # http://localhost:5173, sends /a
 
 - **Claude Code** (Claude Opus 5.5) wrote and tested the code, using the frontend-design skill for the page, web search for the Google ADK docs, and Chrome to check the page on desktop and phone sizes.
 - **Google ADK 2.17.1 with Gemini** runs inside the app: three agents (reader, attacker, explainer), each with a fixed answer format and no tools.
-- **Components from 21st.dev**, rebuilt in plain CSS without Tailwind or framer-motion: "Receipt Printer" by @emiralbayrak038 and "AI chat input" by @jahed. Both were later simplified: the printer machine became a plain bill panel, and the chat box became a plain form.
-- **Fonts:** DM Sans, Alfa Slab One (wordmark) and Special Elite (rulebook text), from Google Fonts.
+- **Components from 21st.dev**, rebuilt in plain CSS without Tailwind or framer-motion: "Receipt Printer" by @emiralbayrak038 and "AI chat input" by @jahed. The printer machine is in use again on The run. Also "Process stepper" from floo.design (MIT, by Andrii Boichuk) for How it works, and a WebGL glass cube supplied by the owner for the Finding page.
+- **Fonts:** DM Sans, IBM Plex Mono (rules and bills), Newsreader (the finding line) and Alfa Slab One (wordmark), from Google Fonts.
