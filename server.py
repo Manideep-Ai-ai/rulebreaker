@@ -171,7 +171,7 @@ async def _attack_stream(body: AttackRequest, pdf: bytes | None):
                 preferred = why.preferred_fix
             except Exception:  # the explanation is a nice-to-have; the result stands without it
                 log.exception("explainer failed for run %s", run_id)
-                run.update(missing_rule="A rule the shop never wrote down", explanation=bill["reason"])
+                run.update(missing_rule="A rule the shop never wrote down", explanation=bill["reason"] + ".")
                 preferred = None
             fix = choose_fix([winner["moves"]], shop, preferred)
             if fix:

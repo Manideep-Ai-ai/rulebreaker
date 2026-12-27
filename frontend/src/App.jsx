@@ -30,6 +30,13 @@ function baselineLine(run) {
   return agentAt ? `${random}; the agent found one at try ${agentAt}.` : `${random}.`
 }
 
+/** Never says the rulebook is safe when random guessing broke it, or when no answer could be read. */
+function noGapMessage(tries, run) {
+  if (tries.every((t) => t.moves.length === 0)) return "The agent's answers could not be read, so it tested nothing. Try again or pick another model."
+  if (run?.baseline?.found_at) return `The agent found no gap in ${tries.length} tries, but random guessing did. This rulebook does have a gap.`
+  return `No gap found in ${tries.length} tries. That does not prove there is none.`
+}
+
 function messageFor(s, run, hasKey) {
   switch (s.phase) {
     case 'loading':
@@ -55,7 +62,7 @@ function messageFor(s, run, hasKey) {
     case 'nogap':
       return s.replaying
         ? { message: `${s.tries.length === 1 ? 'The path was' : `All ${s.tries.length} paths were`} replayed on the new rulebook. Nothing lost.`, tone: 'plain' }
-        : { message: `No gap found in ${s.tries.length} tries. The rulebook held.`, detail: baselineLine(run), tone: 'plain' }
+        : { message: noGapMessage(s.tries, run), detail: baselineLine(run), tone: 'plain' }
     default:
       return hasKey
         ? { message: 'Paste a rulebook below and press send. Gemini reads it, then tries up to 15 paths.', tone: 'plain' }
@@ -64,6 +71,7 @@ function messageFor(s, run, hasKey) {
 }
 
 const EMPTY = { phase: 'loading', tries: [], revealed: 0, ruleAdded: false, replaying: false, error: null, waiting: null, notice: null, done: false }
+const NO_DRAFT = { order: '', benefits: [], returned: '' }
 const SLOW_NOTE_S = 20
 const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
 
@@ -89,7 +97,7 @@ export default function App() {
   const [run, setRun] = useState(null)
   const [readShop, setReadShop] = useState(null) // rules read mid-attack, before the run is saved
   const [s, setS] = useState(EMPTY)
-  const [draft, setDraft] = useState({ order: '', benefits: [], returned: '' })
+  const [draft, setDraft] = useState(NO_DRAFT)
   const [printer, setPrinter] = useState({ bill: null, billId: 0, printing: false, error: null })
   const [paperOut, setPaperOut] = useState(false) // the side columns slide down once the bill has fed out
   useEffect(() => { if (page === 'run') setPaperOut(false) }, [page])
@@ -121,6 +129,10 @@ export default function App() {
     setReadShop(null)
     setS({ ...EMPTY, phase: winner ? 'gap' : 'nogap', tries: saved.tries, revealed: saved.tries.length, notice })
     if (winner) printTry(winner.moves, null, saved.shop)
+    else {
+      setDraft(NO_DRAFT)
+      setPrinter((p) => ({ ...p, bill: null, error: null }))
+    }
   }
 
   // Boot: status first (does the server have a key?), then the saved real runs.
@@ -186,6 +198,7 @@ export default function App() {
         if (event.type === 'rules') {
           setRun(null)
           setReadShop(event.shop)
+          setDraft(NO_DRAFT) // the last shop's benefits may not exist in this one
           setPrinter((p) => ({ ...p, bill: null }))
           setS({ ...EMPTY, phase: 'attacking', waiting: started })
         } else if (event.type === 'try') {
