@@ -1,6 +1,6 @@
 # RuleBreaker
 
-Code: https://github.com/Manideep-Ai-ai/rulebreaker · Live link: not deployed yet.
+Code: https://github.com/Manideep-Ai-ai/rulebreaker · No live link: run it on your own computer with the steps below.
 
 **RuleBreaker finds the gaps in a company's pricing rules before a customer does.**
 

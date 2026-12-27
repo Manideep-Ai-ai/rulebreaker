@@ -94,4 +94,4 @@ Tests: `.venv/bin/python -m unittest -v` and `cd frontend && npm test`.
 ## Next steps
 - Owner: add `GOOGLE_API_KEY` to `.env`, press "Use the sample shop", then send. Check that the reader output matches the rules and record the real results, failures included.
 - `gemini-2.5-flash` returns 404 (retired). The key can also use the 3.x Flash and Lite models.
-- Phase 5 left: deploy a live link with ATTACKS_PER_HOUR set, test `git clone` + `docker compose up --build` on a second computer, then add the links to the README.
+- Phase 5: no live link (owner decided 2026-12-27). The reviewer gets a run guide from the owner and access to the repo, then runs it locally with their own API key. Still to do: test `git clone` + `docker compose up --build` on a second computer, and the two-minute test with 3 people.
